@@ -1,0 +1,310 @@
+[
+  {
+    "id": "hero_clerk",
+    "category": "hero",
+    "path": "public/assets/sprites/heroes/hero_clerk.png",
+    "usage": "Задолбанный клерк - стартовый герой, оружие Paper Stack",
+    "size": "128x128"
+  },
+  {
+    "id": "hero_it",
+    "category": "hero",
+    "path": "public/assets/sprites/heroes/hero_it.png",
+    "usage": "Айтишник - стартует с Laser Pointer, высокий attack speed",
+    "size": "128x128"
+  },
+  {
+    "id": "hero_intern",
+    "category": "hero",
+    "path": "public/assets/sprites/heroes/hero_intern.png",
+    "usage": "Стажёр с доступами - быстрый рост XP",
+    "size": "128x128"
+  },
+  {
+    "id": "hero_hr_oracle",
+    "category": "hero",
+    "path": "public/assets/sprites/heroes/hero_hr_oracle.png",
+    "usage": "HR-Оракул - контроль, страх и замедления",
+    "size": "128x128"
+  },
+  {
+    "id": "hero_accountant",
+    "category": "hero",
+    "path": "public/assets/sprites/heroes/hero_accountant.png",
+    "usage": "Бухгалтер - броня, криты, валюта",
+    "size": "128x128"
+  },
+  {
+    "id": "hero_office_veteran",
+    "category": "hero",
+    "path": "public/assets/sprites/heroes/hero_office_veteran.png",
+    "usage": "Офисный дед - много HP и area, медленнее",
+    "size": "128x128"
+  },
+  {
+    "id": "enemy_headset_manager",
+    "category": "enemy",
+    "path": "public/assets/sprites/enemies/enemy_headset_manager.png",
+    "usage": "Базовый моб: менеджер с гарнитурой",
+    "size": "128x128"
+  },
+  {
+    "id": "enemy_hr_slime",
+    "category": "enemy",
+    "path": "public/assets/sprites/enemies/enemy_hr_slime.png",
+    "usage": "Быстрый моб: HR-слайм",
+    "size": "128x128"
+  },
+  {
+    "id": "enemy_intern_coffee",
+    "category": "enemy",
+    "path": "public/assets/sprites/enemies/enemy_intern_coffee.png",
+    "usage": "Хаотичный моб: стажёр с кофе",
+    "size": "128x128"
+  },
+  {
+    "id": "enemy_paper_golem",
+    "category": "enemy",
+    "path": "public/assets/sprites/enemies/enemy_paper_golem.png",
+    "usage": "Танк: бумажный голем",
+    "size": "128x128"
+  },
+  {
+    "id": "enemy_deadline_skeleton",
+    "category": "enemy",
+    "path": "public/assets/sprites/enemies/enemy_deadline_skeleton.png",
+    "usage": "Опасный быстрый моб: дедлайн-скелет",
+    "size": "128x128"
+  },
+  {
+    "id": "enemy_lawyer_guard",
+    "category": "enemy",
+    "path": "public/assets/sprites/enemies/enemy_lawyer_guard.png",
+    "usage": "Элитный враг: юрист-страж",
+    "size": "128x128"
+  },
+  {
+    "id": "enemy_printer_prophet",
+    "category": "enemy",
+    "path": "public/assets/sprites/enemies/enemy_printer_prophet.png",
+    "usage": "Стрелок/элита: принтер-пророк",
+    "size": "128x128"
+  },
+  {
+    "id": "enemy_rat_badge",
+    "category": "enemy",
+    "path": "public/assets/sprites/enemies/enemy_rat_badge.png",
+    "usage": "Мелкий быстрый враг: крыса с пропуском",
+    "size": "128x128"
+  },
+  {
+    "id": "weapon_paper_stack",
+    "category": "weapon",
+    "path": "public/assets/sprites/weapons/weapon_paper_stack.png",
+    "usage": "Оружие Paper Shot / Пачка бумаги",
+    "size": "128x128"
+  },
+  {
+    "id": "weapon_stapler",
+    "category": "weapon",
+    "path": "public/assets/sprites/weapons/weapon_stapler.png",
+    "usage": "Оружие Stapler / Степлер",
+    "size": "128x128"
+  },
+  {
+    "id": "weapon_keyboard",
+    "category": "weapon",
+    "path": "public/assets/sprites/weapons/weapon_keyboard.png",
+    "usage": "Оружие Keyboard Rage / Клавиатура ярости",
+    "size": "128x128"
+  },
+  {
+    "id": "weapon_mug",
+    "category": "weapon",
+    "path": "public/assets/sprites/weapons/weapon_mug.png",
+    "usage": "Оружие Mug Orbit / Кружка Не трогать",
+    "size": "128x128"
+  },
+  {
+    "id": "weapon_laser_pointer",
+    "category": "weapon",
+    "path": "public/assets/sprites/weapons/weapon_laser_pointer.png",
+    "usage": "Оружие Laser Pointer / Лазерная указка",
+    "size": "128x128"
+  },
+  {
+    "id": "weapon_pizza",
+    "category": "weapon",
+    "path": "public/assets/sprites/weapons/weapon_pizza.png",
+    "usage": "Оружие Corporate Pizza / Корпоративная пицца",
+    "size": "128x128"
+  },
+  {
+    "id": "weapon_toner",
+    "category": "weapon",
+    "path": "public/assets/sprites/weapons/weapon_toner.png",
+    "usage": "Оружие Toner Bomb / Принтерный картридж",
+    "size": "128x128"
+  },
+  {
+    "id": "weapon_projector",
+    "category": "weapon",
+    "path": "public/assets/sprites/weapons/weapon_projector.png",
+    "usage": "Оружие Shame Projector / Проектор стыда",
+    "size": "128x128"
+  },
+  {
+    "id": "weapon_rubber_duck",
+    "category": "weapon",
+    "path": "public/assets/sprites/weapons/weapon_rubber_duck.png",
+    "usage": "Оружие Rubber Duck Debugger / Резиновая уточка",
+    "size": "128x128"
+  },
+  {
+    "id": "weapon_business_cards",
+    "category": "weapon",
+    "path": "public/assets/sprites/weapons/weapon_business_cards.png",
+    "usage": "Оружие Business Cards / Визитницы нетворкинга",
+    "size": "128x128"
+  },
+  {
+    "id": "companion_cat_accounting",
+    "category": "companion",
+    "path": "public/assets/sprites/companions/companion_cat_accounting.png",
+    "usage": "Приспешник Кот бухгалтерии",
+    "size": "128x128"
+  },
+  {
+    "id": "companion_dog_security",
+    "category": "companion",
+    "path": "public/assets/sprites/companions/companion_dog_security.png",
+    "usage": "Приспешник Пёс службы безопасности",
+    "size": "128x128"
+  },
+  {
+    "id": "companion_rat_server",
+    "category": "companion",
+    "path": "public/assets/sprites/companions/companion_rat_server.png",
+    "usage": "Приспешник Крыса из серверной",
+    "size": "128x128"
+  },
+  {
+    "id": "companion_pigeon_smoking",
+    "category": "companion",
+    "path": "public/assets/sprites/companions/companion_pigeon_smoking.png",
+    "usage": "Приспешник Голубь из курилки",
+    "size": "128x128"
+  },
+  {
+    "id": "companion_cactus_reception",
+    "category": "companion",
+    "path": "public/assets/sprites/companions/companion_cactus_reception.png",
+    "usage": "Приспешник Кактус с ресепшена",
+    "size": "128x128"
+  },
+  {
+    "id": "companion_mini_printer",
+    "category": "companion",
+    "path": "public/assets/sprites/companions/companion_mini_printer.png",
+    "usage": "Приспешник Мини-принтер на колёсиках",
+    "size": "128x128"
+  },
+  {
+    "id": "shrine_bonus",
+    "category": "shrine",
+    "path": "public/assets/sprites/shrines/shrine_bonus.png",
+    "usage": "Шрайн Премии: временный урон + волна коллег",
+    "size": "128x128"
+  },
+  {
+    "id": "shrine_overtime",
+    "category": "shrine",
+    "path": "public/assets/sprites/shrines/shrine_overtime.png",
+    "usage": "Шрайн Переработки: cooldown bonus + extra time",
+    "size": "128x128"
+  },
+  {
+    "id": "shrine_ceo",
+    "category": "shrine",
+    "path": "public/assets/sprites/shrines/shrine_ceo.png",
+    "usage": "Шрайн CEO: редкий апгрейд + мини-босс",
+    "size": "128x128"
+  },
+  {
+    "id": "shrine_cookie",
+    "category": "shrine",
+    "path": "public/assets/sprites/shrines/shrine_cookie.png",
+    "usage": "Шрайн Последней печеньки: heal + hungry wave",
+    "size": "128x128"
+  },
+  {
+    "id": "shrine_open_space",
+    "category": "shrine",
+    "path": "public/assets/sprites/shrines/shrine_open_space.png",
+    "usage": "Шрайн Open Space: pickup radius + extra spawns",
+    "size": "128x128"
+  },
+  {
+    "id": "shrine_approval",
+    "category": "shrine",
+    "path": "public/assets/sprites/shrines/shrine_approval.png",
+    "usage": "Шрайн Согласования: upgrade + slow",
+    "size": "128x128"
+  },
+  {
+    "id": "pickup_xp_gem",
+    "category": "pickup",
+    "path": "public/assets/sprites/pickups/pickup_xp_gem.png",
+    "usage": "XP pickup / опыт",
+    "size": "128x128"
+  },
+  {
+    "id": "pickup_paperclip_currency",
+    "category": "pickup",
+    "path": "public/assets/sprites/pickups/pickup_paperclip_currency.png",
+    "usage": "Мета-валюта Paperclips",
+    "size": "128x128"
+  },
+  {
+    "id": "pickup_coffee_heal",
+    "category": "pickup",
+    "path": "public/assets/sprites/pickups/pickup_coffee_heal.png",
+    "usage": "Лечение кофе",
+    "size": "128x128"
+  },
+  {
+    "id": "pickup_magnet",
+    "category": "pickup",
+    "path": "public/assets/sprites/pickups/pickup_magnet.png",
+    "usage": "Магнит: собрать весь XP",
+    "size": "128x128"
+  },
+  {
+    "id": "pickup_cookie",
+    "category": "pickup",
+    "path": "public/assets/sprites/pickups/pickup_cookie.png",
+    "usage": "Печенька: лечение / шрайн",
+    "size": "128x128"
+  },
+  {
+    "id": "room_mockup_large_office",
+    "category": "room",
+    "path": "public/assets/sprites/rooms/room_mockup_large_office.png",
+    "usage": "Временный фон/референс большой офисной комнаты",
+    "size": "512x320"
+  },
+  {
+    "id": "concept_gameplay_mockup",
+    "category": "concept",
+    "path": "public/assets/art/concept/gameplay_mockup_office_survival.png",
+    "usage": "Главный референс HUD, хаоса, комнаты, масштаба, врагов, UI",
+    "size": "1672x941"
+  },
+  {
+    "id": "sprite_atlas_labeled",
+    "category": "atlas",
+    "path": "public/assets/atlases/sprite_atlas_labeled.png",
+    "usage": "Лист всех временных спрайтов с подписями для PDF/ориентира",
+    "size": "850x1620"
+  }
+]

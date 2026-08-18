@@ -1,0 +1,98 @@
+import type { TomeDef } from "../game/types";
+
+export const TOMES: TomeDef[] = [
+  {
+    id: "tome_kpi_yesterday",
+    name: "KPI ещё вчера",
+    desc: "Урон растёт пропорционально вчерашнему дедлайну, который уже сгорел.",
+    effect: "+18% урона за уровень",
+    implemented: true,
+    rarity: "common",
+    maxLevel: 5,
+  },
+  {
+    id: "tome_unsaved_excel",
+    name: "Несохранённый Excel",
+    desc: "Кулдауны короче, потому что файл может закрыться в любой момент.",
+    effect: "−8% кулдауна за уровень",
+    implemented: true,
+    rarity: "rare",
+    maxLevel: 5,
+  },
+  {
+    id: "tome_reverse_labor_code",
+    name: "Обратный трудовой кодекс",
+    desc: "Сверхурочные лечат. Закон не читал, но броня есть.",
+    effect: "+12 max HP и +1 броня за уровень",
+    implemented: true,
+    rarity: "rare",
+    maxLevel: 5,
+  },
+  {
+    id: "tome_micromanagement",
+    name: "Микроменеджмент",
+    desc: "Ещё один снаряд. Ещё один статус. Ещё один «а можно вчера».",
+    effect: "+1 снаряд за уровень",
+    implemented: true,
+    rarity: "epic",
+    maxLevel: 5,
+  },
+  {
+    id: "tome_toxic_positivity",
+    name: "Токсичная позитивность",
+    desc: "Улыбайся шире — область поражения больше. Это и есть team spirit.",
+    effect: "+12% области за уровень",
+    implemented: true,
+    rarity: "common",
+    maxLevel: 5,
+  },
+  {
+    id: "tome_lunch_protocol",
+    name: "Протокол обеда",
+    desc: "Эффекты длятся дольше, чем очередь в микроволновке.",
+    effect: "+12% длительности за уровень",
+    implemented: true,
+    rarity: "common",
+    maxLevel: 5,
+  },
+  {
+    id: "tome_delegate_blame",
+    name: "Делегирование вины",
+    desc: "Удача растёт. Виноват всегда соседний отдел.",
+    effect: "+6% удачи за уровень",
+    implemented: true,
+    rarity: "rare",
+    maxLevel: 5,
+  },
+  {
+    id: "tome_corporate_merch",
+    name: "Корпмерч",
+    desc: "Футболка с логотипом вместо брони. Стильно и колко.",
+    effect: "+2 брони за уровень",
+    implemented: true,
+    rarity: "common",
+    maxLevel: 5,
+  },
+  {
+    id: "tome_passive_aggression",
+    name: "Пассивная агрессия",
+    desc: "Эффекты висят дольше. Как это письмо в копии на весь этаж.",
+    effect: "+8% длительности и +4% урона за уровень",
+    implemented: true,
+    rarity: "rare",
+    maxLevel: 5,
+  },
+  {
+    id: "tome_useless_meetings_calendar",
+    name: "Календарь бесполезных встреч",
+    desc: "Стендапы сами летят в руки. XP и радиус подбора.",
+    effect: "+14 к радиусу подбора и +8% XP за уровень",
+    implemented: true,
+    rarity: "common",
+    maxLevel: 5,
+  },
+];
+
+export function getTome(id: string): TomeDef {
+  return TOMES.find((t) => t.id === id) ?? TOMES[0];
+}

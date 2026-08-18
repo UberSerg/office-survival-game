@@ -1,0 +1,77 @@
+import type { HeroDef } from "../game/types";
+
+export const HEROES: HeroDef[] = [
+  {
+    id: "hero_clerk",
+    name: "Задолбанный Клерк",
+    title: "Специалист по всему и ничему",
+    sprite: "hero_clerk",
+    startWeapon: "weapon_paper_stack",
+    unlocked: true,
+    blurb: "Улыбается, потому что если перестать — сразу уволят. Бумага слушается его из страха.",
+    trait: "+4% урона за каждый уровень выше нормы",
+    stats: {},
+    extraDamagePerLevel: 0.04,
+  },
+  {
+    id: "hero_it",
+    name: "Айтишник на грани увольнения",
+    title: "Права админа, нервы стажёра",
+    sprite: "hero_it",
+    startWeapon: "weapon_laser_pointer",
+    unlocked: true,
+    blurb: "Лазерная указка — его последний рабочий инструмент. И оружие.",
+    trait: "Выше attack speed: −15% кулдауна",
+    stats: { cooldownMultiplier: 0.85, moveSpeed: 215 },
+  },
+  {
+    id: "hero_intern",
+    name: "Стажёр с доступами",
+    title: "Ему выдали root «на пять минут»",
+    sprite: "hero_intern",
+    startWeapon: "weapon_stapler",
+    unlocked: true,
+    blurb: "Никто не отобрал права. Никто не знает, что они у него есть. XP прёт как бесплатный кофе.",
+    trait: "+35% опыта совещаний",
+    stats: { xpMultiplier: 1.35, pickupRadius: 64, maxHp: 90, hp: 90 },
+  },
+  {
+    id: "hero_hr_oracle",
+    name: "HR-Оракул",
+    title: "Видит выгорание на три квартала вперёд",
+    sprite: "hero_hr_oracle",
+    startWeapon: "weapon_projector",
+    unlocked: true,
+    blurb: "Контроль, страх и замедления. Разговор «на минутку» длится вечность.",
+    trait: "Аура замедления вокруг и старт с проектором стыда",
+    stats: { cooldownMultiplier: 0.95, luck: 0.08 },
+    slowAura: 118,
+  },
+  {
+    id: "hero_accountant",
+    name: "Бухгалтер",
+    title: "Считает ваши грехи в Excel",
+    sprite: "hero_accountant",
+    startWeapon: "weapon_toner",
+    unlocked: true,
+    blurb: "Броня, криты, скрепки. Дебет с кредитом сходится только у врагов.",
+    trait: "Броня, криты и больше скрепок с трупов",
+    stats: { armor: 4, critChance: 0.16, critMultiplier: 1.85, maxHp: 110, hp: 110 },
+    paperclipMultiplier: 2,
+  },
+  {
+    id: "hero_office_veteran",
+    name: "Офисный дед",
+    title: "Помнит факс лично",
+    sprite: "hero_office_veteran",
+    startWeapon: "weapon_keyboard",
+    unlocked: true,
+    blurb: "Много HP, большая область, медленный как согласование с юристами.",
+    trait: "+HP и +area, ниже скорость",
+    stats: { maxHp: 150, hp: 150, areaMultiplier: 1.28, moveSpeed: 158, armor: 2 },
+  },
+];
+
+export function getHero(id: string): HeroDef {
+  return HEROES.find((h) => h.id === id) ?? HEROES[0];
+}
