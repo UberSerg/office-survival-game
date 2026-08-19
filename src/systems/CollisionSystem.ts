@@ -1,15 +1,21 @@
 import Phaser from "phaser";
 import type { Enemy } from "../entities/Enemy";
 import type { Player } from "../entities/Player";
+import { artifacts } from "./ArtifactSystem";
 import type { BattleContext } from "./BattleContext";
+import { run } from "./RunState";
 
 export class CollisionSystem {
-  tickPlayerHits(player: Player, enemies: Phaser.Physics.Arcade.Group, onDeath: () => void): void {
+  tickPlayerHits(player: Player, enemies: Phaser.Physics.Arcade.Group, onHit: (dmg: number) => boolean): void {
     const list = enemies.getChildren() as Enemy[];
     for (const en of list) {
       if (!en.active) continue;
       if (Phaser.Math.Distance.Between(player.x, player.y, en.x, en.y) < en.radius + 20) {
-        if (player.hurt(en.contactDamage)) onDeath();
+        if (en.defId === "enemy_budget_vampire") {
+          run.pickupPenaltyUntil = 6;
+          run.recomputeFromTomes();
+        }
+        onHit(en.contactDamage);
         return;
       }
     }
@@ -26,7 +32,7 @@ export class CollisionSystem {
           const en = obj as Enemy;
           if (!en.active) continue;
           if (Phaser.Math.Distance.Between(g.x, g.y, en.x, en.y) < g.r + en.radius) {
-            ctx.damageEnemy(en, g.dmg);
+            ctx.damageEnemy(en, g.dmg * (artifacts.has("artifact_toxic_mug") && g.kind === "puddle" ? 1.45 : 1));
             if (g.kind === "puddle") en.slowUntil = ctx.now + 0.4;
           }
         }

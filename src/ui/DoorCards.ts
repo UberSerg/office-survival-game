@@ -22,7 +22,7 @@ export function drawDoorCards(
   );
   root.add(
     scene.add
-      .text(w / 2, 88, "Три двери. Все ведут к страданию. Выберите формат.", {
+        .text(w / 2, 88, "Двери. Все ведут к страданию. Выберите формат.", {
         fontFamily: "Segoe UI, Arial",
         fontSize: "14px",
         color: "#d7cbb8",
@@ -30,8 +30,8 @@ export function drawDoorCards(
       .setOrigin(0.5),
   );
 
-  const cardW = 280;
-  const gap = 22;
+  const cardW = doors.length > 3 ? 210 : 280;
+  const gap = doors.length > 3 ? 14 : 22;
   const total = doors.length * cardW + (doors.length - 1) * gap;
   const startX = w / 2 - total / 2 + cardW / 2;
 

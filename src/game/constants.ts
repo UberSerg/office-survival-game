@@ -1,11 +1,13 @@
+import { DEBUG_CONFIG, debugMaxEnemies, debugMaxProjectiles, debugRoomDuration } from "./debugConfig";
+
 export const GAME_TITLE = "Office Survival: Перерыв отменён";
 
 export const WORLD_WIDTH = 3200;
 export const WORLD_HEIGHT = 2000;
 
 export const ROOM_DURATION_SECONDS = 600;
-export const DEBUG_ROOM_DURATION_SECONDS = 90;
-export const USE_DEBUG_ROOM_DURATION = true;
+export const DEBUG_ROOM_DURATION_SECONDS = DEBUG_CONFIG.roomDurationSeconds;
+export const USE_DEBUG_ROOM_DURATION = DEBUG_CONFIG.enabled;
 
 export const MAX_ENEMIES = 250;
 export const MAX_PROJECTILES = 300;
@@ -38,5 +40,13 @@ export const DEATH_QUOTES = [
 ];
 
 export function roomDuration(): number {
-  return USE_DEBUG_ROOM_DURATION ? DEBUG_ROOM_DURATION_SECONDS : ROOM_DURATION_SECONDS;
+  return debugRoomDuration();
+}
+
+export function maxEnemies(): number {
+  return debugMaxEnemies();
+}
+
+export function maxProjectiles(): number {
+  return debugMaxProjectiles();
 }

@@ -13,7 +13,8 @@ export class CorridorScene extends Phaser.Scene {
   create(): void {
     this.cameras.main.setBackgroundColor("#1a1420");
     const rooms = shuffle(implementedRooms().filter((r) => r.id !== run.currentRoomId));
-    const pick = (rooms.length >= 3 ? rooms : implementedRooms()).slice(0, 3);
+    const extraDoors = run.extraCorridorDoors + (run.artifacts.includes("artifact_vip_pass") ? 1 : 0);
+    const pick = (rooms.length >= 3 ? rooms : implementedRooms()).slice(0, 3 + extraDoors);
     const riskBump = run.roomIndex >= 4 ? "Критический" : run.roomIndex >= 2 ? "Высокий" : "Средний";
     const doors: DoorOption[] = pick.map((r) => ({
       roomId: r.id,

@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { tex } from "../game/assets";
 import type { PickupKind } from "../game/types";
 
 export class Pickup extends Phaser.Physics.Arcade.Sprite {
@@ -13,7 +14,7 @@ export class Pickup extends Phaser.Physics.Arcade.Sprite {
   spawn(x: number, y: number, kind: PickupKind, value: number): void {
     this.kind = kind;
     this.value = value;
-    const tex =
+    const key =
       kind === "xp"
         ? "pickup_xp_gem"
         : kind === "paperclip"
@@ -23,7 +24,7 @@ export class Pickup extends Phaser.Physics.Arcade.Sprite {
             : kind === "magnet"
               ? "pickup_magnet"
               : "pickup_cookie";
-    this.setTexture(tex);
+    this.setTexture(tex(this.scene, key));
     this.setScale(kind === "xp" ? 0.22 : 0.28);
     this.enableBody(true, x, y, true, true);
     this.setActive(true);

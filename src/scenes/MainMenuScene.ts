@@ -1,5 +1,7 @@
 import Phaser from "phaser";
 import { GAME_TITLE, CEO_QUOTES } from "../game/constants";
+import { DEBUG_CONFIG } from "../game/debugConfig";
+import { tex } from "../game/assets";
 import { SaveSystem } from "../systems/SaveSystem";
 import { pick } from "../utils/random";
 
@@ -43,7 +45,7 @@ export class MainMenuScene extends Phaser.Scene {
       .text(
         w / 2,
         270,
-        `Рекорд комнат: ${save.bestRooms}   ·   Скрепки: ${save.paperclips}   ·   Забегов: ${save.runs}\nWASD — ходить   ·   E/Пробел — шрайн   ·   Esc — пауза\nОдна жизнь. Debug-комната: 90 секунд (релиз — 10 минут).`,
+        `Рекорд комнат: ${save.bestRooms}   ·   Скрепки: ${save.paperclips}   ·   Забегов: ${save.runs}\nWASD — ходить   ·   E/Пробел — шрайн   ·   TAB — статы   ·   Esc — пауза\nОдна жизнь. Debug-комната: ${DEBUG_CONFIG.roomDurationSeconds} сек. Босс ~${DEBUG_CONFIG.firstBossAtSeconds}с.`,
         {
           fontFamily: "Segoe UI, Arial",
           fontSize: "14px",
@@ -76,5 +78,22 @@ export class MainMenuScene extends Phaser.Scene {
       .setOrigin(0.5);
     btn.on("pointerup", () => this.scene.start("CharacterSelectScene"));
     void label;
+
+    const catX = w / 2;
+    const catY = h / 2 + 110;
+    const catBtn = this.add.rectangle(catX, catY, 280, 48, 0x3a2848).setInteractive({ useHandCursor: true });
+    if (this.textures.exists("ui_catalog_button_v2")) {
+      this.add.image(catX - 110, catY, "ui_catalog_button_v2").setDisplaySize(32, 32);
+    }
+    this.add
+      .text(catX, catY, "КАТАЛОГ", {
+        fontFamily: "Segoe UI, Arial",
+        fontSize: "18px",
+        color: "#fff6e8",
+        fontStyle: "bold",
+      })
+      .setOrigin(0.5);
+    catBtn.on("pointerup", () => this.scene.start("CatalogScene"));
+    void tex;
   }
 }

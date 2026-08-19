@@ -3,6 +3,7 @@ import { getWeapon } from "../data/weapons";
 import type { Enemy } from "../entities/Enemy";
 import type { OwnedItem } from "../game/types";
 import { chance } from "../utils/random";
+import { artifacts } from "./ArtifactSystem";
 import type { BattleContext } from "./BattleContext";
 import { run } from "./RunState";
 
@@ -47,13 +48,13 @@ export class WeaponSystem {
     const lv = def.levels[Math.min(item.level, def.levels.length) - 1];
     return {
       def,
-      damage: lv.damage * run.stats.damageMultiplier,
+      damage: lv.damage * run.stats.damageMultiplier * artifacts.weaponMul(item.id),
       cooldown: lv.cooldown * run.stats.cooldownMultiplier,
       amount: lv.amount + run.stats.projectileCountBonus,
       speed: lv.speed,
       area: lv.area * run.stats.areaMultiplier,
       duration: lv.duration * run.stats.durationMultiplier,
-      pierce: lv.pierce + (run.flags.paperStapleMines && item.id === "weapon_paper_stack" ? 2 : 0),
+      pierce: lv.pierce + (run.flags.paperStapleMines && item.id === "weapon_paper_stack" ? 2 : 0) + artifacts.pierceBonus(item.id),
     };
   }
 

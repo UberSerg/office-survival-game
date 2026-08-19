@@ -9,6 +9,9 @@ export const TOMES: TomeDef[] = [
     implemented: true,
     rarity: "common",
     maxLevel: 5,
+    sprite: "tome_kpi_v2",
+    mechanic: "+18% урона за уровень",
+    tags: ["damage"],
   },
   {
     id: "tome_unsaved_excel",
@@ -18,6 +21,9 @@ export const TOMES: TomeDef[] = [
     implemented: true,
     rarity: "rare",
     maxLevel: 5,
+    sprite: "tome_excel_v2",
+    mechanic: "CDR",
+    tags: ["cdr"],
   },
   {
     id: "tome_reverse_labor_code",
@@ -27,6 +33,9 @@ export const TOMES: TomeDef[] = [
     implemented: true,
     rarity: "rare",
     maxLevel: 5,
+    sprite: "tome_labor_code_v2",
+    mechanic: "HP + armor",
+    tags: ["tank"],
   },
   {
     id: "tome_micromanagement",
@@ -36,6 +45,9 @@ export const TOMES: TomeDef[] = [
     implemented: true,
     rarity: "epic",
     maxLevel: 5,
+    sprite: "tome_micromanagement_v2",
+    mechanic: "+projectiles",
+    tags: ["projectiles"],
   },
   {
     id: "tome_toxic_positivity",
@@ -45,6 +57,9 @@ export const TOMES: TomeDef[] = [
     implemented: true,
     rarity: "common",
     maxLevel: 5,
+    sprite: "tome_toxic_positive_v2",
+    mechanic: "+area",
+    tags: ["area"],
   },
   {
     id: "tome_lunch_protocol",
@@ -54,6 +69,9 @@ export const TOMES: TomeDef[] = [
     implemented: true,
     rarity: "common",
     maxLevel: 5,
+    sprite: "tome_lunch_break_v2",
+    mechanic: "+duration",
+    tags: ["time"],
   },
   {
     id: "tome_delegate_blame",
@@ -63,6 +81,9 @@ export const TOMES: TomeDef[] = [
     implemented: true,
     rarity: "rare",
     maxLevel: 5,
+    sprite: "tome_delegate_blame_v2",
+    mechanic: "+luck",
+    tags: ["luck"],
   },
   {
     id: "tome_corporate_merch",
@@ -72,6 +93,9 @@ export const TOMES: TomeDef[] = [
     implemented: true,
     rarity: "common",
     maxLevel: 5,
+    sprite: "tome_merch_catalog_v2",
+    mechanic: "+armor",
+    tags: ["armor"],
   },
   {
     id: "tome_passive_aggression",
@@ -81,6 +105,9 @@ export const TOMES: TomeDef[] = [
     implemented: true,
     rarity: "rare",
     maxLevel: 5,
+    sprite: "tome_passive_aggressive_v2",
+    mechanic: "duration + damage",
+    tags: ["dot"],
   },
   {
     id: "tome_useless_meetings_calendar",
@@ -90,6 +117,9 @@ export const TOMES: TomeDef[] = [
     implemented: true,
     rarity: "common",
     maxLevel: 5,
+    sprite: "tome_meeting_calendar_v2",
+    mechanic: "pickup + XP",
+    tags: ["pickup"],
   },
 ];
 

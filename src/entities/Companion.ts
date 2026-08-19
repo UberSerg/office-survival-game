@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { tex } from "../game/assets";
 import type { CompanionDef } from "../game/types";
 
 export class Companion extends Phaser.GameObjects.Sprite {
@@ -11,7 +12,7 @@ export class Companion extends Phaser.GameObjects.Sprite {
   orbitAng = 0;
 
   constructor(scene: Phaser.Scene, x: number, y: number, def: CompanionDef, level: number) {
-    super(scene, x, y, def.sprite);
+    super(scene, x, y, tex(scene, def.sprite));
     scene.add.existing(this);
     this.def = def;
     this.level = level;

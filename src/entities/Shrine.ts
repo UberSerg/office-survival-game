@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { tex } from "../game/assets";
 import type { ShrineDef } from "../game/types";
 
 export class Shrine extends Phaser.Physics.Arcade.Sprite {
@@ -6,7 +7,7 @@ export class Shrine extends Phaser.Physics.Arcade.Sprite {
   used = false;
 
   constructor(scene: Phaser.Scene, x: number, y: number, def: ShrineDef) {
-    super(scene, x, y, def.sprite);
+    super(scene, x, y, tex(scene, def.sprite));
     scene.add.existing(this);
     scene.physics.add.existing(this, true);
     this.def = def;

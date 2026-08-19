@@ -1,6 +1,8 @@
 import Phaser from "phaser";
+import { getBoss } from "../data/bosses";
 import { getHero } from "../data/heroes";
 import { getRoom } from "../data/rooms";
+import { tex } from "../game/assets";
 import { Enemy } from "../entities/Enemy";
 import { Pickup } from "../entities/Pickup";
 import { Player } from "../entities/Player";
@@ -8,17 +10,21 @@ import { Projectile } from "../entities/Projectile";
 import {
   CEO_QUOTES,
   MAX_DAMAGE_NUMBERS,
-  MAX_ENEMIES,
   MAX_PICKUPS,
-  MAX_PROJECTILES,
   WORLD_HEIGHT,
   WORLD_WIDTH,
+  maxEnemies,
+  maxProjectiles,
   roomDuration,
 } from "../game/constants";
+import { DEBUG_CONFIG } from "../game/debugConfig";
 import type { PickupKind } from "../game/types";
 import type { BattleContext, GroundFx } from "../systems/BattleContext";
+import { artifacts } from "../systems/ArtifactSystem";
+import { BossSystem } from "../systems/BossSystem";
 import { CollisionSystem } from "../systems/CollisionSystem";
 import { CompanionSystem } from "../systems/CompanionSystem";
+import { DangerZoneSystem } from "../systems/DangerZoneSystem";
 import { EnemySpawner } from "../systems/EnemySpawner";
 import { LevelUpSystem } from "../systems/LevelUpSystem";
 import { ObjectPool } from "../systems/ObjectPool";
@@ -28,7 +34,9 @@ import { ShrineSystem } from "../systems/ShrineSystem";
 import { SynergySystem } from "../systems/SynergySystem";
 import { UpgradeSystem } from "../systems/UpgradeSystem";
 import { WeaponSystem } from "../systems/WeaponSystem";
+import { BossHealthBar, DebugOverlay } from "../ui/BossHealthBar";
 import { Hud } from "../ui/Hud";
+import { StatsPanel } from "../ui/StatsPanel";
 import { Toast } from "../ui/Toast";
 import { chance, pick } from "../utils/random";
 
@@ -52,12 +60,17 @@ export class GameScene extends Phaser.Scene implements BattleContext {
   private upgrades = new UpgradeSystem();
   private levels = new LevelUpSystem();
   private synergies = new SynergySystem();
+  private danger = new DangerZoneSystem();
+  private bosses = new BossSystem();
   private enemyPool!: ObjectPool<Enemy>;
   private projectilePool!: ObjectPool<Projectile>;
   private pickupPool!: ObjectPool<Pickup>;
   private dmgPool!: ObjectPool<Phaser.GameObjects.Text>;
   private hud!: Hud;
   private toastUi!: Toast;
+  private statsPanel!: StatsPanel;
+  private bossBar!: BossHealthBar;
+  private debugOverlay!: DebugOverlay;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private wasd!: Record<string, Phaser.Input.Keyboard.Key>;
   private roomTime = 0;
@@ -84,6 +97,9 @@ export class GameScene extends Phaser.Scene implements BattleContext {
     run.extraRoomTime = 0;
     run.extraSpawnMul = 1;
     run.enemySlowUntil = 0;
+    artifacts.reset();
+    this.danger.reset();
+    this.bosses.reset();
 
     this.physics.world.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
     this.cameras.main.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
@@ -92,7 +108,7 @@ export class GameScene extends Phaser.Scene implements BattleContext {
     this.drawOffice();
 
     const hero = getHero(run.heroId);
-    this.player = new Player(this, WORLD_WIDTH / 2, WORLD_HEIGHT / 2, hero.sprite);
+    this.player = new Player(this, WORLD_WIDTH / 2, WORLD_HEIGHT / 2, tex(this, hero.sprite));
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     if (this.obstacles) this.physics.add.collider(this.player, this.obstacles);
 
@@ -107,7 +123,7 @@ export class GameScene extends Phaser.Scene implements BattleContext {
         return e;
       },
       (e) => e.recycle(),
-      MAX_ENEMIES,
+      maxEnemies(),
     );
     this.projectilePool = new ObjectPool(
       () => {
@@ -117,7 +133,7 @@ export class GameScene extends Phaser.Scene implements BattleContext {
         return p;
       },
       (p) => p.recycle(),
-      MAX_PROJECTILES,
+      maxProjectiles(),
     );
     this.pickupPool = new ObjectPool(
       () => {
@@ -143,16 +159,26 @@ export class GameScene extends Phaser.Scene implements BattleContext {
     );
     this.synergies.reset();
 
+    this.shrines.bindDanger(this.danger);
     this.shrines.spawn(this);
     this.weapons.attach(this);
     this.fxG = this.add.graphics().setDepth(7);
     this.hud = new Hud(this);
     this.toastUi = new Toast(this);
+    this.statsPanel = new StatsPanel(this);
+    this.bossBar = new BossHealthBar(this);
+    this.debugOverlay = new DebugOverlay(this);
+    if (DEBUG_CONFIG.showStatsPanelByDefault) this.statsPanel.toggle(true);
     this.toastUi.show(`Комната: ${getRoom(run.currentRoomId).name}. ${getRoom(run.currentRoomId).joke}`, 0, 4);
 
     this.cursors = this.input.keyboard!.createCursorKeys();
-    this.wasd = this.input.keyboard!.addKeys("W,A,S,D,E,SPACE,ESC") as Record<string, Phaser.Input.Keyboard.Key>;
+    this.wasd = this.input.keyboard!.addKeys("W,A,S,D,E,SPACE,ESC,TAB") as Record<string, Phaser.Input.Keyboard.Key>;
     this.wasd.ESC.on("down", () => this.togglePause());
+    this.input.keyboard!.on("keydown-TAB", (ev: KeyboardEvent) => {
+      ev.preventDefault();
+      this.statsPanel.toggle();
+    });
+    this.events.on("toggle-stats", () => this.statsPanel.toggle());
 
     this.input.keyboard!.on("keydown-E", () => this.tryShrine());
     this.input.keyboard!.on("keydown-SPACE", () => this.tryShrine());
@@ -215,8 +241,21 @@ export class GameScene extends Phaser.Scene implements BattleContext {
     this.pickupPool.release(p);
   }
 
+  spawnDanger(x: number, y: number, r: number, dmg: number, kind: string, warn = 0.9, life = 3, slow = 0): void {
+    this.danger.spawn(x, y, r, dmg, kind as import("../systems/DangerZoneSystem").ZoneKind, warn, life, slow);
+  }
+
   hurtPlayer(amount: number): boolean {
+    if (DEBUG_CONFIG.godMode) return false;
     const dead = this.player.hurt(amount);
+    if (dead && run.legalClause) {
+      run.legalClause = false;
+      run.stats.hp = Math.max(12, run.stats.maxHp * 0.4);
+      this.player.iframes = 1.2;
+      this.toast("Юридическая оговорка сработала. Юрист уже в лифте.");
+      this.spawnEnemy("enemy_lawyer_guard", undefined, undefined, true);
+      return false;
+    }
     if (dead) this.die();
     return dead;
   }
@@ -236,11 +275,17 @@ export class GameScene extends Phaser.Scene implements BattleContext {
   damageEnemy(en: Enemy, dmg: number, hx?: number, hy?: number): void {
     if (!en.active) return;
     const crit = chance(run.stats.critChance);
-    const dealt = dmg * (crit ? run.stats.critMultiplier : 1);
+    let dealt = dmg * (crit ? run.stats.critMultiplier : 1);
+    if (en.shield && hx != null && hy != null) {
+      const ang = Math.atan2(en.y - hy, en.x - hx);
+      const face = Math.atan2(this.player.y - en.y, this.player.x - en.x);
+      if (Math.abs(Phaser.Math.Angle.Wrap(ang - face)) < 1.1) dealt *= 0.4;
+    }
+    dealt = artifacts.onHitEnemy(this, en, dealt);
     en.hp -= dealt;
     en.hitFlash = 0.08;
     en.setTint(0xffffff);
-    if (hx != null && hy != null) {
+    if (hx != null && hy != null && !en.knockResist) {
       const ang = Math.atan2(en.y - hy, en.x - hx);
       en.x += Math.cos(ang) * 8;
       en.y += Math.sin(ang) * 8;
@@ -296,13 +341,35 @@ export class GameScene extends Phaser.Scene implements BattleContext {
   }
 
   private killEnemy(en: Enemy): void {
+    const wasBoss = en.isBoss;
+    const defId = en.defId;
+    const x = en.x;
+    const y = en.y;
+    const xp = en.xp;
+    const clips = en.paperclips;
+    const splitter = en.role === "splitter" && !en.noSplit;
+    artifacts.onKill(this, en);
+    if (wasBoss) this.bosses.onBossKilled(this, en);
     run.kills += 1;
-    this.spawnPickup(en.x, en.y, "xp", en.xp);
-    if (chance(0.12 * run.paperclipMul())) this.spawnPickup(en.x + 8, en.y, "paperclip", (en.paperclips || 1) * run.paperclipMul());
-    if (chance(0.03)) this.spawnPickup(en.x, en.y + 10, "heal", 18);
-    if (chance(0.015)) this.spawnPickup(en.x - 8, en.y, "magnet", 1);
-    if (chance(0.01)) this.spawnPickup(en.x, en.y - 8, "cookie", 40);
+    this.spawnPickup(x, y, "xp", xp);
+    const clipChance = 0.12 * run.paperclipMul() * (artifacts.has("artifact_black_budget") ? 1.5 : 1);
+    if (chance(clipChance)) this.spawnPickup(x + 8, y, "paperclip", (clips || 1) * run.paperclipMul() * (artifacts.has("artifact_black_budget") ? 1.4 : 1));
+    if (chance(0.03 * (artifacts.has("artifact_black_budget") ? 0.5 : 1))) this.spawnPickup(x, y + 10, "heal", 18);
+    if (chance(0.015)) this.spawnPickup(x - 8, y, "magnet", 1);
+    if (chance(0.01)) this.spawnPickup(x, y - 8, "cookie", 40);
+    if (defId === "enemy_hr_slime" || (defId === "enemy_intern_coffee" && chance(0.4))) {
+      this.groundFx.push({ x, y, r: 46, dmg: 6, life: 2.4, kind: "puddle", tick: 0 });
+    }
     this.releaseEnemy(en);
+    if (splitter) {
+      for (let i = 0; i < 2; i++) {
+        const kid = this.spawner.spawnOne(this, "enemy_rat_badge", x + (i ? 18 : -18), y);
+        if (kid) {
+          kid.noSplit = true;
+          kid.xp = 1;
+        }
+      }
+    }
   }
 
   private collectPickups(dt: number): void {
@@ -313,13 +380,13 @@ export class GameScene extends Phaser.Scene implements BattleContext {
       if (d < run.stats.pickupRadius + 40) {
         const body = p.body as Phaser.Physics.Arcade.Body;
         const ang = Math.atan2(this.player.y - p.y, this.player.x - p.x);
-        body.setVelocity(Math.cos(ang) * 420, Math.sin(ang) * 420);
+        body.setVelocity(Math.cos(ang) * (artifacts.has("artifact_magnet_clip") ? 620 : 420), Math.sin(ang) * (artifacts.has("artifact_magnet_clip") ? 620 : 420));
       }
       if (d < 28) {
         if (p.kind === "xp") run.addXp(p.value);
         if (p.kind === "paperclip") run.paperclips += p.value;
         if (p.kind === "heal" || p.kind === "cookie") {
-          run.stats.hp = Math.min(run.stats.maxHp, run.stats.hp + p.value);
+          run.stats.hp = Math.min(run.stats.maxHp, run.stats.hp + artifacts.healAmount(p.value));
         }
         if (p.kind === "magnet") {
           for (const q of list) {
@@ -410,6 +477,9 @@ export class GameScene extends Phaser.Scene implements BattleContext {
     this.companions.destroy();
     this.hud.destroy();
     this.toastUi.destroy();
+    this.statsPanel.destroy();
+    this.bossBar.destroy();
+    this.debugOverlay.destroy();
   }
 
   update(_t: number, delta: number): void {
@@ -420,19 +490,40 @@ export class GameScene extends Phaser.Scene implements BattleContext {
     this.roomTime += dt;
 
     this.player.updatePlayer(this.cursors, this.wasd, dt);
+    if (this.now < run.playerSlowUntil) {
+      const body = this.player.body as Phaser.Physics.Arcade.Body;
+      body.setVelocity(body.velocity.x * 0.55, body.velocity.y * 0.55);
+    }
     this.weapons.update(this, dt);
     this.projectilesSys.update(this, dt, this.weapons);
     this.companions.update(this, dt);
-    this.spawner.update(this, dt, this.player.moving);
+    this.danger.updateAfk(this, dt, this.player.moving);
+    this.spawner.update(this, dt, this.player.moving, this.shrines.shrines, this.danger, this.danger.afkPressure);
+    this.bosses.maybeSpawn(this, this.roomTime);
+    this.bosses.update(this, dt, this.danger);
+    this.danger.update(this, dt);
+    artifacts.update(this, dt);
     this.collisions.tickGround(this, dt);
-    this.collisions.tickPlayerHits(this.player, this.enemies, () => this.die());
+    this.collisions.tickPlayerHits(this.player, this.enemies, (dmg) => this.hurtPlayer(dmg));
     this.collectPickups(dt);
     this.shrines.update(this);
-    this.hud.setInteract(this.shrines.nearest && !this.shrines.nearest.used ? "E / Пробел — активировать шрайн" : "");
+    this.hud.setInteract(this.shrines.prompt());
     this.hud.update(this.roomTime, run.kills);
+    this.statsPanel.refresh();
+    this.bossBar.update(this.bosses.boss, this.bosses.boss ? getBoss(this.bosses.defId).name : "");
+    this.debugOverlay.update({
+      roomTime: this.roomTime,
+      enemies: this.enemies.countActive(true),
+      projectiles: this.projectiles.countActive(true),
+      budget: this.spawner.budget,
+      rate: this.spawner.lastRate,
+      bossIn: (DEBUG_CONFIG.enabled ? DEBUG_CONFIG.firstBossAtSeconds : 90) - this.roomTime,
+      afk: this.danger.afkPressure,
+    });
     this.toastUi.update(this.now);
 
     this.fxG.clear();
+    this.danger.draw(this.fxG);
     for (const g of this.groundFx) {
       this.fxG.fillStyle(g.kind === "puddle" ? 0x5c4033 : g.kind === "mine" ? 0xc9a227 : 0x4a235a, 0.28);
       this.fxG.fillCircle(g.x, g.y, g.r);

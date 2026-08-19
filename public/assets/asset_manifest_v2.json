@@ -1,0 +1,612 @@
+{
+  "assetPack": "office_survival_v2",
+  "version": "2.0-debug-content-bosses-artifacts",
+  "count": 121,
+  "assets": [
+    {
+      "category": "heroes",
+      "id": "hero_clerk_v2",
+      "path": "sprites/heroes/hero_clerk_v2.png"
+    },
+    {
+      "category": "heroes",
+      "id": "hero_it_v2",
+      "path": "sprites/heroes/hero_it_v2.png"
+    },
+    {
+      "category": "heroes",
+      "id": "hero_intern_v2",
+      "path": "sprites/heroes/hero_intern_v2.png"
+    },
+    {
+      "category": "heroes",
+      "id": "hero_hr_oracle_v2",
+      "path": "sprites/heroes/hero_hr_oracle_v2.png"
+    },
+    {
+      "category": "heroes",
+      "id": "hero_accountant_v2",
+      "path": "sprites/heroes/hero_accountant_v2.png"
+    },
+    {
+      "category": "heroes",
+      "id": "hero_office_elder_v2",
+      "path": "sprites/heroes/hero_office_elder_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_headset_colleague_v2",
+      "path": "sprites/enemies/enemy_headset_colleague_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_middle_manager_v2",
+      "path": "sprites/enemies/enemy_middle_manager_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_hr_slime_v2",
+      "path": "sprites/enemies/enemy_hr_slime_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_coffee_intern_v2",
+      "path": "sprites/enemies/enemy_coffee_intern_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_paper_golem_v2",
+      "path": "sprites/enemies/enemy_paper_golem_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_deadline_skeleton_v2",
+      "path": "sprites/enemies/enemy_deadline_skeleton_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_legal_guard_v2",
+      "path": "sprites/enemies/enemy_legal_guard_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_printer_prophet_v2",
+      "path": "sprites/enemies/enemy_printer_prophet_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_badge_rat_v2",
+      "path": "sprites/enemies/enemy_badge_rat_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_calendar_assistant_v2",
+      "path": "sprites/enemies/enemy_calendar_assistant_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_budget_vampire_v2",
+      "path": "sprites/enemies/enemy_budget_vampire_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_spreadsheet_zombie_v2",
+      "path": "sprites/enemies/enemy_spreadsheet_zombie_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_toxic_coach_v2",
+      "path": "sprites/enemies/enemy_toxic_coach_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_micromanager_v2",
+      "path": "sprites/enemies/enemy_micromanager_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_office_chair_rider_v2",
+      "path": "sprites/enemies/enemy_office_chair_rider_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_corporate_mime_v2",
+      "path": "sprites/enemies/enemy_corporate_mime_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_security_clone_v2",
+      "path": "sprites/enemies/enemy_security_clone_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_ventilation_gremlin_v2",
+      "path": "sprites/enemies/enemy_ventilation_gremlin_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_nda_bat_v2",
+      "path": "sprites/enemies/enemy_nda_bat_v2.png"
+    },
+    {
+      "category": "enemies",
+      "id": "enemy_meeting_ghost_v2",
+      "path": "sprites/enemies/enemy_meeting_ghost_v2.png"
+    },
+    {
+      "category": "weapons",
+      "id": "weapon_paper_stack_v2",
+      "path": "sprites/weapons/weapon_paper_stack_v2.png"
+    },
+    {
+      "category": "weapons",
+      "id": "weapon_stapler_v2",
+      "path": "sprites/weapons/weapon_stapler_v2.png"
+    },
+    {
+      "category": "weapons",
+      "id": "weapon_mug_v2",
+      "path": "sprites/weapons/weapon_mug_v2.png"
+    },
+    {
+      "category": "weapons",
+      "id": "weapon_laser_pointer_v2",
+      "path": "sprites/weapons/weapon_laser_pointer_v2.png"
+    },
+    {
+      "category": "weapons",
+      "id": "weapon_toner_v2",
+      "path": "sprites/weapons/weapon_toner_v2.png"
+    },
+    {
+      "category": "weapons",
+      "id": "weapon_keyboard_v2",
+      "path": "sprites/weapons/weapon_keyboard_v2.png"
+    },
+    {
+      "category": "weapons",
+      "id": "weapon_pizza_v2",
+      "path": "sprites/weapons/weapon_pizza_v2.png"
+    },
+    {
+      "category": "weapons",
+      "id": "weapon_projector_v2",
+      "path": "sprites/weapons/weapon_projector_v2.png"
+    },
+    {
+      "category": "weapons",
+      "id": "weapon_debug_duck_v2",
+      "path": "sprites/weapons/weapon_debug_duck_v2.png"
+    },
+    {
+      "category": "weapons",
+      "id": "weapon_business_cards_v2",
+      "path": "sprites/weapons/weapon_business_cards_v2.png"
+    },
+    {
+      "category": "tomes",
+      "id": "tome_kpi_v2",
+      "path": "sprites/tomes/tome_kpi_v2.png"
+    },
+    {
+      "category": "tomes",
+      "id": "tome_excel_v2",
+      "path": "sprites/tomes/tome_excel_v2.png"
+    },
+    {
+      "category": "tomes",
+      "id": "tome_labor_code_v2",
+      "path": "sprites/tomes/tome_labor_code_v2.png"
+    },
+    {
+      "category": "tomes",
+      "id": "tome_micromanagement_v2",
+      "path": "sprites/tomes/tome_micromanagement_v2.png"
+    },
+    {
+      "category": "tomes",
+      "id": "tome_toxic_positive_v2",
+      "path": "sprites/tomes/tome_toxic_positive_v2.png"
+    },
+    {
+      "category": "tomes",
+      "id": "tome_lunch_break_v2",
+      "path": "sprites/tomes/tome_lunch_break_v2.png"
+    },
+    {
+      "category": "tomes",
+      "id": "tome_delegate_blame_v2",
+      "path": "sprites/tomes/tome_delegate_blame_v2.png"
+    },
+    {
+      "category": "tomes",
+      "id": "tome_merch_catalog_v2",
+      "path": "sprites/tomes/tome_merch_catalog_v2.png"
+    },
+    {
+      "category": "tomes",
+      "id": "tome_passive_aggressive_v2",
+      "path": "sprites/tomes/tome_passive_aggressive_v2.png"
+    },
+    {
+      "category": "tomes",
+      "id": "tome_meeting_calendar_v2",
+      "path": "sprites/tomes/tome_meeting_calendar_v2.png"
+    },
+    {
+      "category": "companions",
+      "id": "companion_accounting_cat_v2",
+      "path": "sprites/companions/companion_accounting_cat_v2.png"
+    },
+    {
+      "category": "companions",
+      "id": "companion_security_dog_v2",
+      "path": "sprites/companions/companion_security_dog_v2.png"
+    },
+    {
+      "category": "companions",
+      "id": "companion_server_rat_v2",
+      "path": "sprites/companions/companion_server_rat_v2.png"
+    },
+    {
+      "category": "companions",
+      "id": "companion_smoking_pigeon_v2",
+      "path": "sprites/companions/companion_smoking_pigeon_v2.png"
+    },
+    {
+      "category": "companions",
+      "id": "companion_reception_cactus_v2",
+      "path": "sprites/companions/companion_reception_cactus_v2.png"
+    },
+    {
+      "category": "companions",
+      "id": "companion_mini_printer_v2",
+      "path": "sprites/companions/companion_mini_printer_v2.png"
+    },
+    {
+      "category": "companions",
+      "id": "companion_roomba_auditor_v2",
+      "path": "sprites/companions/companion_roomba_auditor_v2.png"
+    },
+    {
+      "category": "companions",
+      "id": "companion_coffee_drone_v2",
+      "path": "sprites/companions/companion_coffee_drone_v2.png"
+    },
+    {
+      "category": "companions",
+      "id": "companion_spreadsheet_goblin_v2",
+      "path": "sprites/companions/companion_spreadsheet_goblin_v2.png"
+    },
+    {
+      "category": "companions",
+      "id": "companion_stationery_crab_v2",
+      "path": "sprites/companions/companion_stationery_crab_v2.png"
+    },
+    {
+      "category": "companions",
+      "id": "companion_meme_hamster_v2",
+      "path": "sprites/companions/companion_meme_hamster_v2.png"
+    },
+    {
+      "category": "companions",
+      "id": "companion_glowing_pc_v2",
+      "path": "sprites/companions/companion_glowing_pc_v2.png"
+    },
+    {
+      "category": "shrines",
+      "id": "shrine_bonus_v2",
+      "path": "sprites/shrines/shrine_bonus_v2.png"
+    },
+    {
+      "category": "shrines",
+      "id": "shrine_overtime_v2",
+      "path": "sprites/shrines/shrine_overtime_v2.png"
+    },
+    {
+      "category": "shrines",
+      "id": "shrine_ceo_v2",
+      "path": "sprites/shrines/shrine_ceo_v2.png"
+    },
+    {
+      "category": "shrines",
+      "id": "shrine_last_cookie_v2",
+      "path": "sprites/shrines/shrine_last_cookie_v2.png"
+    },
+    {
+      "category": "shrines",
+      "id": "shrine_open_space_v2",
+      "path": "sprites/shrines/shrine_open_space_v2.png"
+    },
+    {
+      "category": "shrines",
+      "id": "shrine_approval_v2",
+      "path": "sprites/shrines/shrine_approval_v2.png"
+    },
+    {
+      "category": "shrines",
+      "id": "shrine_yearly_review_v2",
+      "path": "sprites/shrines/shrine_yearly_review_v2.png"
+    },
+    {
+      "category": "shrines",
+      "id": "shrine_fast_sync_v2",
+      "path": "sprites/shrines/shrine_fast_sync_v2.png"
+    },
+    {
+      "category": "shrines",
+      "id": "shrine_vip_elevator_v2",
+      "path": "sprites/shrines/shrine_vip_elevator_v2.png"
+    },
+    {
+      "category": "shrines",
+      "id": "shrine_server_room_v2",
+      "path": "sprites/shrines/shrine_server_room_v2.png"
+    },
+    {
+      "category": "shrines",
+      "id": "shrine_budget_cut_v2",
+      "path": "sprites/shrines/shrine_budget_cut_v2.png"
+    },
+    {
+      "category": "shrines",
+      "id": "shrine_legal_clause_v2",
+      "path": "sprites/shrines/shrine_legal_clause_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_golden_stapler_v2",
+      "path": "sprites/artifacts/artifact_golden_stapler_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_vip_elevator_pass_v2",
+      "path": "sprites/artifacts/artifact_vip_elevator_pass_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_bottomless_mug_v2",
+      "path": "sprites/artifacts/artifact_bottomless_mug_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_server_key_v2",
+      "path": "sprites/artifacts/artifact_server_key_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_ex_employee_badge_v2",
+      "path": "sprites/artifacts/artifact_ex_employee_badge_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_urgent_stamp_v2",
+      "path": "sprites/artifacts/artifact_urgent_stamp_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_hr_smile_mask_v2",
+      "path": "sprites/artifacts/artifact_hr_smile_mask_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_audit_seal_v2",
+      "path": "sprites/artifacts/artifact_audit_seal_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_printer_soul_v2",
+      "path": "sprites/artifacts/artifact_printer_soul_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_ceo_signature_v2",
+      "path": "sprites/artifacts/artifact_ceo_signature_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_old_keyboard_key_v2",
+      "path": "sprites/artifacts/artifact_old_keyboard_key_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_last_cookie_v2",
+      "path": "sprites/artifacts/artifact_last_cookie_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_tax_folder_v2",
+      "path": "sprites/artifacts/artifact_tax_folder_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_calendar_shard_v2",
+      "path": "sprites/artifacts/artifact_calendar_shard_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_toxic_mug_v2",
+      "path": "sprites/artifacts/artifact_toxic_mug_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_fire_drill_whistle_v2",
+      "path": "sprites/artifacts/artifact_fire_drill_whistle_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_magnetic_paperclip_v2",
+      "path": "sprites/artifacts/artifact_magnetic_paperclip_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_inbox_zero_v2",
+      "path": "sprites/artifacts/artifact_inbox_zero_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_black_budget_v2",
+      "path": "sprites/artifacts/artifact_black_budget_v2.png"
+    },
+    {
+      "category": "artifacts",
+      "id": "artifact_memo_of_destiny_v2",
+      "path": "sprites/artifacts/artifact_memo_of_destiny_v2.png"
+    },
+    {
+      "category": "bosses",
+      "id": "boss_middle_manager_v2",
+      "path": "sprites/bosses/boss_middle_manager_v2.png"
+    },
+    {
+      "category": "bosses",
+      "id": "boss_chief_accountant_v2",
+      "path": "sprites/bosses/boss_chief_accountant_v2.png"
+    },
+    {
+      "category": "bosses",
+      "id": "boss_treasury_chief_v2",
+      "path": "sprites/bosses/boss_treasury_chief_v2.png"
+    },
+    {
+      "category": "bosses",
+      "id": "boss_hr_director_v2",
+      "path": "sprites/bosses/boss_hr_director_v2.png"
+    },
+    {
+      "category": "bosses",
+      "id": "boss_ceo_assistant_v2",
+      "path": "sprites/bosses/boss_ceo_assistant_v2.png"
+    },
+    {
+      "category": "bosses",
+      "id": "boss_printer_colossus_v2",
+      "path": "sprites/bosses/boss_printer_colossus_v2.png"
+    },
+    {
+      "category": "bosses",
+      "id": "boss_calendar_hydra_v2",
+      "path": "sprites/bosses/boss_calendar_hydra_v2.png"
+    },
+    {
+      "category": "bosses",
+      "id": "boss_ceo_avatar_v2",
+      "path": "sprites/bosses/boss_ceo_avatar_v2.png"
+    },
+    {
+      "category": "pickups",
+      "id": "pickup_xp_gem_v2",
+      "path": "sprites/pickups/pickup_xp_gem_v2.png"
+    },
+    {
+      "category": "pickups",
+      "id": "pickup_magnet_v2",
+      "path": "sprites/pickups/pickup_magnet_v2.png"
+    },
+    {
+      "category": "pickups",
+      "id": "pickup_coffee_v2",
+      "path": "sprites/pickups/pickup_coffee_v2.png"
+    },
+    {
+      "category": "pickups",
+      "id": "pickup_cookie_v2",
+      "path": "sprites/pickups/pickup_cookie_v2.png"
+    },
+    {
+      "category": "pickups",
+      "id": "pickup_paperclip_v2",
+      "path": "sprites/pickups/pickup_paperclip_v2.png"
+    },
+    {
+      "category": "pickups",
+      "id": "pickup_premium_coin_v2",
+      "path": "sprites/pickups/pickup_premium_coin_v2.png"
+    },
+    {
+      "category": "ui",
+      "id": "ui_catalog_button_v2",
+      "path": "sprites/ui/ui_catalog_button_v2.png"
+    },
+    {
+      "category": "ui",
+      "id": "ui_debug_button_v2",
+      "path": "sprites/ui/ui_debug_button_v2.png"
+    },
+    {
+      "category": "ui",
+      "id": "ui_stats_button_v2",
+      "path": "sprites/ui/ui_stats_button_v2.png"
+    },
+    {
+      "category": "ui",
+      "id": "ui_boss_warning_v2",
+      "path": "sprites/ui/ui_boss_warning_v2.png"
+    },
+    {
+      "category": "ui",
+      "id": "ui_artifact_slot_v2",
+      "path": "sprites/ui/ui_artifact_slot_v2.png"
+    },
+    {
+      "category": "ui",
+      "id": "ui_room_timer_v2",
+      "path": "sprites/ui/ui_room_timer_v2.png"
+    },
+    {
+      "category": "atlas",
+      "id": "heroes_atlas_v2",
+      "path": "sprites/atlas/heroes_atlas_v2.png"
+    },
+    {
+      "category": "atlas",
+      "id": "enemies_atlas_v2",
+      "path": "sprites/atlas/enemies_atlas_v2.png"
+    },
+    {
+      "category": "atlas",
+      "id": "bosses_atlas_v2",
+      "path": "sprites/atlas/bosses_atlas_v2.png"
+    },
+    {
+      "category": "atlas",
+      "id": "weapons_atlas_v2",
+      "path": "sprites/atlas/weapons_atlas_v2.png"
+    },
+    {
+      "category": "atlas",
+      "id": "tomes_atlas_v2",
+      "path": "sprites/atlas/tomes_atlas_v2.png"
+    },
+    {
+      "category": "atlas",
+      "id": "companions_atlas_v2",
+      "path": "sprites/atlas/companions_atlas_v2.png"
+    },
+    {
+      "category": "atlas",
+      "id": "shrines_atlas_v2",
+      "path": "sprites/atlas/shrines_atlas_v2.png"
+    },
+    {
+      "category": "atlas",
+      "id": "artifacts_atlas_v2",
+      "path": "sprites/atlas/artifacts_atlas_v2.png"
+    },
+    {
+      "category": "atlas",
+      "id": "pickups_atlas_v2",
+      "path": "sprites/atlas/pickups_atlas_v2.png"
+    },
+    {
+      "category": "atlas",
+      "id": "ui_atlas_v2",
+      "path": "sprites/atlas/ui_atlas_v2.png"
+    },
+    {
+      "category": "atlas",
+      "id": "office_survival_v2_master_atlas",
+      "path": "sprites/atlas/office_survival_v2_master_atlas.png"
+    }
+  ]
+}

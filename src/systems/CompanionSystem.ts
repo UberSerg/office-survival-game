@@ -46,26 +46,37 @@ export class CompanionSystem {
         c.y += (fy - 30 - c.y) * 0.1;
         if (c.timer <= 0) {
           c.timer = Math.max(1.1, 2.2 - c.level * 0.18);
-          const r = 70 + c.level * 8;
+          const dens = ctx.densestPoint() ?? { x: c.x, y: c.y };
+          c.x = dens.x;
+          c.y = dens.y - 20;
+          const r = (70 + c.level * 8) * (run.flags.pigeonShame ? 1.35 : 1);
           ctx.groundFx.push({
-            x: c.x,
-            y: c.y,
+            x: dens.x,
+            y: dens.y,
             r,
-            dmg: (10 + c.level * 4) * pow,
+            dmg: (10 + c.level * 4) * pow * (run.flags.pigeonShame ? 1.25 : 1),
             life: 2.4,
             kind: "puddle",
             tick: 0,
           });
+          if (run.flags.pigeonShame) {
+            for (const obj of ctx.enemies.getChildren()) {
+              const en = obj as Enemy;
+              if (en.active && Phaser.Math.Distance.Between(dens.x, dens.y, en.x, en.y) < r) {
+                en.slowUntil = Math.max(en.slowUntil, ctx.now + 1.2);
+              }
+            }
+          }
         }
       } else if (c.def.behavior === "cactus_orbit") {
-        c.orbitAng += (1.8 + c.level * 0.15) * dt;
-        const rad = 54 + c.level * 4;
+        c.orbitAng += (1.8 + c.level * 0.15) * dt * (run.flags.cactusMug ? 1.35 : 1);
+        const rad = (54 + c.level * 4) * (run.flags.cactusMug ? 1.25 : 1);
         c.x = ctx.player.x + Math.cos(c.orbitAng) * rad;
         c.y = ctx.player.y + Math.sin(c.orbitAng) * rad;
         if (c.timer <= 0) {
           c.timer = Math.max(0.22, 0.38 - c.level * 0.02);
           const hitR = 26 + c.level * 2;
-          const dmg = (8 + c.level * 3) * pow;
+          const dmg = (8 + c.level * 3) * pow * (run.flags.cactusMug ? 1.3 : 1);
           for (const obj of ctx.enemies.getChildren()) {
             const en = obj as Enemy;
             if (!en.active) continue;
@@ -77,7 +88,119 @@ export class CompanionSystem {
             }
           }
         }
-      } else {
+      } else if (c.def.behavior === "roomba") {
+        c.orbitAng += (1.2 + c.level * 0.1) * dt;
+        const rad = run.flags.roombaMagnet ? 110 : 80;
+        c.x = ctx.player.x + Math.cos(c.orbitAng) * rad;
+        c.y = ctx.player.y + Math.sin(c.orbitAng) * rad;
+        if (c.timer <= 0) {
+          c.timer = run.flags.roombaMagnet ? 0.28 : 0.42;
+          for (const obj of ctx.enemies.getChildren()) {
+            const en = obj as Enemy;
+            if (!en.active) continue;
+            if (Phaser.Math.Distance.Between(c.x, c.y, en.x, en.y) < 28 + en.radius) {
+              ctx.damageEnemy(en, (10 + c.level * 3) * pow, c.x, c.y);
+            }
+          }
+          const pickups = ctx.pickups.getChildren() as import("../entities/Pickup").Pickup[];
+          for (const p of pickups) {
+            if (!p.active || p.kind !== "xp") continue;
+            if (Phaser.Math.Distance.Between(c.x, c.y, p.x, p.y) < (run.flags.roombaMagnet ? 90 : 50)) {
+              p.x += (ctx.player.x - p.x) * 0.35;
+              p.y += (ctx.player.y - p.y) * 0.35;
+            }
+          }
+        }
+      } else if (c.def.behavior === "drone") {
+        c.x += (fx - c.x) * 0.08;
+        c.y += (fy - 40 - c.y) * 0.08;
+        if (c.timer <= 0) {
+          c.timer = run.flags.coffeeRaid ? 2.2 : 3.6;
+          ctx.spawnPickup(c.x, c.y, "heal", run.flags.coffeeRaid ? 16 : 10);
+          for (const obj of ctx.enemies.getChildren()) {
+            const en = obj as Enemy;
+            if (en.active && Phaser.Math.Distance.Between(c.x, c.y, en.x, en.y) < 50) {
+              ctx.damageEnemy(en, (8 + c.level * 3) * pow * (run.flags.coffeeRaid ? 1.4 : 1));
+            }
+          }
+        }
+      } else if (c.def.behavior === "goblin_grid") {
+        c.x += (ctx.player.x - 90 - c.x) * 0.06;
+        c.y += (ctx.player.y - 40 - c.y) * 0.06;
+        if (c.timer <= 0) {
+          const excel = run.hasItem("tome_unsaved_excel");
+          c.timer = excel ? 1.4 : 2.2;
+          const cell = excel ? 56 : 48;
+          const dmg = (7 + c.level * 3) * pow * (excel ? 1.3 : 1);
+          for (let gx = -2; gx <= 2; gx++) {
+            for (let gy = -2; gy <= 2; gy++) {
+              if ((gx + gy) % 2 !== 0) continue;
+              ctx.groundFx.push({
+                x: ctx.player.x + gx * cell,
+                y: ctx.player.y + gy * cell,
+                r: 22,
+                dmg,
+                life: 1.1,
+                kind: "blast",
+                tick: 99,
+              });
+            }
+          }
+        }
+      } else if (c.def.behavior === "crab_trap") {
+        c.x += (fx + Math.sin(ctx.now * 2) * 40 - c.x) * 0.12;
+        c.y += (fy - c.y) * 0.12;
+        if (c.timer <= 0) {
+          c.timer = Math.max(0.9, 1.8 - c.level * 0.1);
+          const stapler = run.hasItem("weapon_stapler");
+          ctx.groundFx.push({
+            x: c.x,
+            y: c.y,
+            r: stapler ? 44 : 34,
+            dmg: (12 + c.level * 4) * pow * (stapler ? 1.35 : 1),
+            life: 3.2,
+            kind: "mine",
+            tick: 0,
+          });
+        }
+      } else if (c.def.behavior === "hamster") {
+        c.x += (fx - c.x) * 0.22;
+        c.y += (fy - c.y) * 0.22;
+        if (c.timer <= 0) {
+          c.timer = 2.4;
+          if (Math.random() < 0.45) {
+            run.stats.moveSpeed *= 1.15;
+            ctx.phaser.time.delayedCall(2500, () => {
+              run.stats.moveSpeed /= 1.15;
+            });
+          } else {
+            const duck = run.hasItem("weapon_rubber_duck");
+            ctx.groundFx.push({
+              x: c.x,
+              y: c.y,
+              r: duck ? 90 : 70,
+              dmg: (16 + c.level * 5) * pow,
+              life: 0.3,
+              kind: "blast",
+              tick: 99,
+            });
+          }
+        }
+      } else if (c.def.behavior === "pc_aura") {
+        c.x += (ctx.player.x - 28 - c.x) * 0.05;
+        c.y += (ctx.player.y + 20 - c.y) * 0.05;
+        if (c.timer <= 0) {
+          const volt = run.hasItem("artifact_server_key");
+          c.timer = volt ? 0.28 : 0.4;
+          const r = (58 + c.level * 4) * (volt ? 1.4 : 1);
+          const dmg = (6 + c.level * 2) * pow * (volt ? 1.35 : 1);
+          for (const obj of ctx.enemies.getChildren()) {
+            const en = obj as Enemy;
+            if (!en.active) continue;
+            if (Phaser.Math.Distance.Between(c.x, c.y, en.x, en.y) < r + en.radius) ctx.damageEnemy(en, dmg);
+          }
+        }
+      } else if (c.def.behavior === "printer_homing") {
         c.x += (fx - 20 - c.x) * 0.14;
         c.y += (fy + 18 - c.y) * 0.14;
         if (c.timer <= 0) {
@@ -133,7 +256,18 @@ export class CompanionSystem {
         const ang = Math.atan2(prey.y - ctx.player.y, prey.x - ctx.player.x);
         body.setVelocity(Math.cos(ang) * (rat ? 200 : 280), Math.sin(ang) * (rat ? 200 : 280));
         if (run.flags.dogStapleDot && !rat) prey.applyDot(12 + c.level * 3, 2.5, ctx.now);
-        if (rat) prey.applyDot(8 + c.level * 2, 1.6, ctx.now);
+        if (rat) {
+          prey.applyDot((run.flags.cyberRat ? 16 : 8) + c.level * 2, 1.6, ctx.now);
+          ctx.groundFx.push({
+            x: prey.x,
+            y: prey.y,
+            r: run.flags.cyberRat ? 48 : 36,
+            dmg: (run.flags.cyberRat ? 14 : 8) + c.level * 2,
+            life: 2.2,
+            kind: "mine",
+            tick: 0,
+          });
+        }
       }
     }
   }

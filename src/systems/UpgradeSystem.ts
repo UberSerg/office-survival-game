@@ -4,6 +4,7 @@ import { getWeapon, WEAPONS } from "../data/weapons";
 import { TOME_SLOTS, WEAPON_SLOTS } from "../game/constants";
 import type { Rarity, UpgradeCard } from "../game/types";
 import { chance, shuffle } from "../utils/random";
+import { artifacts } from "./ArtifactSystem";
 import { run } from "./RunState";
 
 function rarityOf(r: Rarity): number {
@@ -90,12 +91,13 @@ export class UpgradeSystem {
 
     const picked: UpgradeCard[] = [];
     const used = new Set<string>();
+    const extra = artifacts.extraUpgradeOptions();
     for (const c of weighted) {
       const key = c.kind + c.id;
       if (used.has(key)) continue;
       used.add(key);
       picked.push(c);
-      if (picked.length === 3) break;
+      if (picked.length === 3 + extra) break;
     }
     return picked;
   }

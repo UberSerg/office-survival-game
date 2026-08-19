@@ -1,5 +1,6 @@
 import Phaser from "phaser";
-import type { EnemyDef } from "../game/types";
+import { tex } from "../game/assets";
+import type { EnemyBehavior, EnemyDef } from "../game/types";
 
 export class Enemy extends Phaser.Physics.Arcade.Sprite {
   defId = "";
@@ -20,6 +21,20 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   uid = 0;
   ranged = false;
   shootCd = 0;
+  role: EnemyBehavior = "chaser";
+  chargeState = 0;
+  chargeT = 0;
+  chargeVx = 0;
+  chargeVy = 0;
+  zoneCd = 0;
+  summonCd = 0;
+  noSplit = false;
+  shield = false;
+  knockResist = false;
+  burrowT = 0;
+  isBoss = false;
+  bossId = "";
+  cost = 1;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y, "enemy_headset_manager");
@@ -28,11 +43,13 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
 
   spawn(x: number, y: number, def: EnemyDef, hpMul: number, spdMul: number, dmgMul: number, elite: boolean): void {
     this.defId = def.id;
-    this.setTexture(def.sprite);
+    this.setTexture(tex(this.scene, def.sprite));
     this.setPosition(x, y);
     this.setActive(true);
     this.setVisible(true);
-    this.setScale(def.behavior === "tank" || def.behavior === "elite" || def.behavior === "ranged" ? 0.5 : 0.38);
+    this.setAlpha(1);
+    const big = def.behavior === "tank" || def.behavior === "elite" || def.behavior === "ranged" || def.behavior === "splitter" || def.behavior === "shield";
+    this.setScale(big ? 0.5 : 0.38);
     this.radius = def.radius;
     this.hp = def.hp * hpMul * (elite ? 2.2 : 1);
     this.maxHp = this.hp;
@@ -40,16 +57,29 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.contactDamage = def.damage * dmgMul * (elite ? 1.4 : 1);
     this.xp = Math.round(def.xp * (elite ? 3 : 1));
     this.paperclips = def.paperclips + (elite ? 4 : 0);
-    this.erratic = def.behavior === "erratic" ? 1 : 0;
+    this.erratic = def.behavior === "erratic" || def.behavior === "sprinter" ? (def.behavior === "erratic" ? 1 : 0.35) : 0;
+    this.role = def.behavior;
     this.ranged = def.behavior === "ranged";
     this.shootCd = 0.6 + Math.random() * 0.8;
-    this.elite = elite || def.behavior === "elite";
+    this.elite = elite || def.behavior === "elite" || def.behavior === "shield";
     this.hitFlash = 0;
     this.slowUntil = 0;
     this.dotDps = 0;
     this.dotUntil = 0;
     this.hitCd = {};
     this.uid = Math.random() * 1e9;
+    this.chargeState = 0;
+    this.chargeT = 1.4 + Math.random();
+    this.zoneCd = 1.5 + Math.random() * 2;
+    this.summonCd = 4 + Math.random() * 3;
+    this.noSplit = false;
+    this.shield = def.behavior === "shield" || def.id === "enemy_security_clone";
+    this.knockResist = def.id === "enemy_corporate_mime" || Boolean(def.tags?.includes("knockback-resist"));
+    this.burrowT = def.behavior === "burrower" ? 0.95 : 0;
+    this.isBoss = false;
+    this.bossId = "";
+    this.cost = def.cost ?? 1;
+    if (def.behavior === "burrower") this.setVisible(false);
     this.enableBody(true, x, y, true, true);
     if (!this.body) this.scene.physics.add.existing(this);
     const body = this.body as Phaser.Physics.Arcade.Body;
@@ -62,6 +92,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.disableBody(true, true);
     this.setActive(false);
     this.setVisible(false);
+    this.isBoss = false;
   }
 
   applyDot(dps: number, duration: number, now: number): void {

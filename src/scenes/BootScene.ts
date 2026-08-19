@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { aliasV2Textures, V2_IMAGES } from "../game/assets";
 
 const IMAGES: Array<[string, string]> = [
   ["hero_clerk", "assets/sprites/heroes/hero_clerk.png"],
@@ -56,7 +57,7 @@ export class BootScene extends Phaser.Scene {
     const bar = this.add.rectangle(w / 2, h / 2, 320, 16, 0x3a2848).setOrigin(0.5);
     const fill = this.add.rectangle(w / 2 - 158, h / 2, 4, 10, 0xc9a227).setOrigin(0, 0.5);
     this.add
-      .text(w / 2, h / 2 - 36, "Онбординг ассетов...", {
+      .text(w / 2, h / 2 - 36, "Онбординг ассетов V2...", {
         fontFamily: "Segoe UI, Arial",
         fontSize: "18px",
         color: "#fff6e8",
@@ -67,9 +68,11 @@ export class BootScene extends Phaser.Scene {
     });
     void bar;
     for (const [key, path] of IMAGES) this.load.image(key, path);
+    for (const [key, path] of V2_IMAGES) this.load.image(key, path);
   }
 
   create(): void {
+    aliasV2Textures(this);
     this.scene.start("MainMenuScene");
   }
 }

@@ -49,4 +49,5 @@ export interface BattleContext {
   toast(msg: string): void;
   nearestEnemies(n: number): Enemy[];
   densestPoint(): { x: number; y: number } | null;
+  spawnDanger(x: number, y: number, r: number, dmg: number, kind: string, warn?: number, life?: number, slow?: number): void;
 }

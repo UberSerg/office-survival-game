@@ -1,6 +1,7 @@
 import { getHero } from "../data/heroes";
 import { getTome } from "../data/tomes";
 import { SYNERGIES } from "../data/synergies";
+import { DEBUG_CONFIG } from "../game/debugConfig";
 import type { OwnedItem, PlayerStats, SynergyDef, SynergyFlag } from "../game/types";
 
 function baseStats(): PlayerStats {
@@ -20,6 +21,7 @@ function baseStats(): PlayerStats {
     critMultiplier: 1.5,
     luck: 0,
     companionPowerMultiplier: 1,
+    regen: 0,
   };
 }
 
@@ -33,6 +35,11 @@ function emptyFlags(): SynergyFlag {
     pizzaDuck: false,
     catKeyboard: false,
     autoSnitch: false,
+    cyberRat: false,
+    cactusMug: false,
+    pigeonShame: false,
+    roombaMagnet: false,
+    coffeeRaid: false,
   };
 }
 
@@ -61,6 +68,18 @@ export class RunState {
   shrinePickupBonus = 0;
   extraSpawnMul = 1;
   enemySlowUntil = 0;
+  artifacts: string[] = [];
+  extraCorridorDoors = 0;
+  playerSlowUntil = 0;
+  healMul = 1;
+  cookieUsed = false;
+  legalClause = false;
+  techPower = 1;
+  pickupPenaltyUntil = 0;
+  inboxCdrUntil = 0;
+  killBurst = 0;
+  killBurstT = 0;
+  empoweredShrine = false;
 
   start(heroId: string): void {
     const hero = getHero(heroId);
@@ -87,7 +106,22 @@ export class RunState {
     this.shrinePickupBonus = 0;
     this.extraSpawnMul = 1;
     this.enemySlowUntil = 0;
+    this.artifacts = [];
+    this.extraCorridorDoors = 0;
+    this.playerSlowUntil = 0;
+    this.healMul = 1;
+    this.cookieUsed = false;
+    this.legalClause = false;
+    this.techPower = 1;
+    this.pickupPenaltyUntil = 0;
+    this.inboxCdrUntil = 0;
+    this.killBurst = 0;
+    this.killBurstT = 0;
+    this.empoweredShrine = false;
     this.flags = emptyFlags();
+    if (DEBUG_CONFIG.enabled && DEBUG_CONFIG.startingLevel > 1) {
+      this.level = DEBUG_CONFIG.startingLevel;
+    }
     this.refreshSynergies();
     this.recomputeFromTomes();
   }
@@ -119,7 +153,8 @@ export class RunState {
     return (
       this.weapons.some((w) => w.id === id) ||
       this.tomes.some((t) => t.id === id) ||
-      this.companions.some((c) => c.id === id)
+      this.companions.some((c) => c.id === id) ||
+      this.artifacts.includes(id)
     );
   }
 
@@ -137,6 +172,11 @@ export class RunState {
     this.flags.pizzaDuck = this.activeSynergies.some((s) => s.id === "syn_pizza_duck");
     this.flags.catKeyboard = this.activeSynergies.some((s) => s.id === "syn_cat_keyboard");
     this.flags.autoSnitch = this.activeSynergies.some((s) => s.id === "syn_auto_snitch");
+    this.flags.cyberRat = this.activeSynergies.some((s) => s.id === "syn_cyber_rat");
+    this.flags.cactusMug = this.activeSynergies.some((s) => s.id === "syn_cactus_mug");
+    this.flags.pigeonShame = this.activeSynergies.some((s) => s.id === "syn_pigeon_shame");
+    this.flags.roombaMagnet = this.activeSynergies.some((s) => s.id === "syn_roomba_magnet");
+    this.flags.coffeeRaid = this.activeSynergies.some((s) => s.id === "syn_coffee_raid");
   }
 
   recomputeFromTomes(): void {
@@ -170,6 +210,16 @@ export class RunState {
       s.damageMultiplier += hero.extraDamagePerLevel * Math.max(0, this.level - 1);
     }
     s.pickupRadius += this.shrinePickupBonus;
+    if (this.artifacts.includes("artifact_magnet_clip")) s.pickupRadius *= 1.4;
+    if (this.artifacts.includes("artifact_bottomless_mug")) s.regen += 3.5;
+    if (this.artifacts.includes("artifact_ex_badge")) s.luck += 0.12;
+    if (this.artifacts.includes("artifact_urgent_stamp")) s.damageMultiplier += 0.35;
+    if (this.artifacts.includes("artifact_calendar_shard")) s.durationMultiplier += 0.25;
+    if (this.artifacts.includes("artifact_server_key")) this.techPower = 1.3;
+    else this.techPower = 1;
+    if (this.artifacts.includes("artifact_black_budget")) this.healMul = Math.min(this.healMul, 0.7);
+    if (DEBUG_CONFIG.enabled) s.xpMultiplier *= DEBUG_CONFIG.xpMultiplier;
+    if (this.pickupPenaltyUntil > 0) s.pickupRadius *= 0.55;
     const hpRatio = this.stats.hp / Math.max(1, this.stats.maxHp);
     s.hp = Math.min(s.maxHp, Math.max(1, Math.round(s.maxHp * hpRatio)));
     this.stats = s;
@@ -188,7 +238,9 @@ export class RunState {
   }
 
   tempCdr(nowSec: number): number {
-    return nowSec < this.cdrBuffUntil ? this.shrineCdr : 1;
+    const shrine = nowSec < this.cdrBuffUntil ? this.shrineCdr : 1;
+    const inbox = nowSec < this.inboxCdrUntil ? 0.75 : 1;
+    return shrine * inbox;
   }
 }
 

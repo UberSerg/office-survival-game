@@ -1,8 +1,33 @@
 export type Rarity = "common" | "rare" | "epic" | "legendary";
 export type UpgradeKind = "weapon" | "tome" | "companion" | "stat";
 export type WeaponBehavior = "nearest_shot" | "burst" | "orbit" | "laser" | "aoe" | "radial" | "ricochet" | "cone";
-export type CompanionBehavior = "dog_dash" | "cat_pounce" | "printer_homing" | "pigeon_smoke" | "cactus_orbit";
-export type EnemyBehavior = "chaser" | "erratic" | "tank" | "elite" | "ranged";
+export type CompanionBehavior =
+  | "dog_dash"
+  | "cat_pounce"
+  | "printer_homing"
+  | "pigeon_smoke"
+  | "cactus_orbit"
+  | "roomba"
+  | "drone"
+  | "goblin_grid"
+  | "crab_trap"
+  | "hamster"
+  | "pc_aura";
+export type EnemyBehavior =
+  | "chaser"
+  | "erratic"
+  | "tank"
+  | "elite"
+  | "ranged"
+  | "sprinter"
+  | "area_denier"
+  | "buffer"
+  | "summoner"
+  | "charger"
+  | "burrower"
+  | "splitter"
+  | "shield"
+  | "shrine_hunter";
 export type PickupKind = "xp" | "paperclip" | "heal" | "magnet" | "cookie";
 
 export interface PlayerStats {
@@ -21,6 +46,7 @@ export interface PlayerStats {
   critMultiplier: number;
   luck: number;
   companionPowerMultiplier: number;
+  regen: number;
 }
 
 export interface HeroDef {
@@ -58,6 +84,8 @@ export interface WeaponDef {
   rarity: Rarity;
   maxLevel: number;
   levels: WeaponLevel[];
+  tags?: string[];
+  mechanic?: string;
 }
 
 export interface TomeDef {
@@ -68,6 +96,9 @@ export interface TomeDef {
   implemented: boolean;
   rarity: Rarity;
   maxLevel: number;
+  sprite?: string;
+  mechanic?: string;
+  tags?: string[];
 }
 
 export interface CompanionDef {
@@ -79,6 +110,8 @@ export interface CompanionDef {
   implemented: boolean;
   rarity: Rarity;
   maxLevel: number;
+  mechanic?: string;
+  tags?: string[];
 }
 
 export interface EnemyDef {
@@ -92,6 +125,9 @@ export interface EnemyDef {
   radius: number;
   xp: number;
   paperclips: number;
+  cost?: number;
+  desc?: string;
+  tags?: string[];
 }
 
 export interface RoomDef {
@@ -113,6 +149,34 @@ export interface ShrineDef {
   effect: string;
   sideEffect: string;
   implemented: boolean;
+  rarity?: Rarity;
+  mechanic?: string;
+  tags?: string[];
+}
+
+export interface ArtifactDef {
+  id: string;
+  name: string;
+  desc: string;
+  sprite: string;
+  rarity: Rarity;
+  implemented: boolean;
+  mechanic: string;
+  tags?: string[];
+}
+
+export interface BossDef {
+  id: string;
+  name: string;
+  desc: string;
+  sprite: string;
+  maxHealth: number;
+  damage: number;
+  moveSpeed: number;
+  xpReward: number;
+  artifactDropChance: number;
+  tags: string[];
+  attacks: string[];
 }
 
 export interface SynergyDef {
@@ -152,4 +216,9 @@ export interface SynergyFlag {
   pizzaDuck: boolean;
   catKeyboard: boolean;
   autoSnitch: boolean;
+  cyberRat: boolean;
+  cactusMug: boolean;
+  pigeonShame: boolean;
+  roombaMagnet: boolean;
+  coffeeRaid: boolean;
 }

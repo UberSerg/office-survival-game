@@ -1,4 +1,5 @@
 import type { UpgradeCard } from "../game/types";
+import { tex } from "../game/assets";
 
 const RARITY_COLOR: Record<string, string> = {
   common: "#9aa4b2",
@@ -53,8 +54,9 @@ export function drawUpgradeCards(
       })
       .setOrigin(0.5);
     let icon: Phaser.GameObjects.GameObject | null = null;
-    if (card.icon && scene.textures.exists(card.icon)) {
-      icon = scene.add.image(x, y - 88, card.icon).setDisplaySize(56, 56);
+    if (card.icon) {
+      const key = tex(scene, card.icon);
+      if (scene.textures.exists(key)) icon = scene.add.image(x, y - 88, key).setDisplaySize(56, 56);
     }
     const title = scene.add
       .text(x, y - 44, card.title, {

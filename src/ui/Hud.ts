@@ -1,7 +1,10 @@
+import { getArtifact } from "../data/artifacts";
 import { getCompanion } from "../data/companions";
 import { getRoom } from "../data/rooms";
 import { getWeapon } from "../data/weapons";
 import { TOME_SLOTS, USE_DEBUG_ROOM_DURATION, WEAPON_SLOTS, roomDuration } from "../game/constants";
+import { DEBUG_CONFIG } from "../game/debugConfig";
+import { tex } from "../game/assets";
 import { run } from "../systems/RunState";
 import { formatTime } from "../utils/math";
 
@@ -16,6 +19,8 @@ export class Hud {
   private slots: Phaser.GameObjects.Text;
   private syn: Phaser.GameObjects.Text;
   private interact: Phaser.GameObjects.Text;
+  private arts: Phaser.GameObjects.Image[] = [];
+  private artKey = "";
   private hpMaxW = 220;
   private xpMaxW = 260;
 
@@ -59,13 +64,19 @@ export class Hud {
       })
       .setOrigin(1, 1);
     this.interact = scene.add
-      .text(scene.scale.width / 2, scene.scale.height - 96, "", {
+      .text(scene.scale.width / 2, scene.scale.height - 118, "", {
         fontFamily: "Segoe UI, Arial",
-        fontSize: "16px",
+        fontSize: "14px",
         color: "#ffe08a",
+        align: "center",
+        wordWrap: { width: 640 },
       })
       .setOrigin(0.5, 0);
-    ui.add([panel, hpBg, this.hpBar, xpBg, this.xpBar, this.hpText, this.xpText, this.timer, this.meta, this.slots, this.syn, this.interact]);
+    const statsBtn = scene.textures.exists("ui_stats_button_v2")
+      ? scene.add.image(scene.scale.width - 48, scene.scale.height - 120, "ui_stats_button_v2").setDisplaySize(40, 40).setInteractive({ useHandCursor: true })
+      : scene.add.rectangle(scene.scale.width - 48, scene.scale.height - 120, 40, 40, 0xc9a227).setInteractive({ useHandCursor: true });
+    statsBtn.on("pointerup", () => scene.events.emit("toggle-stats"));
+    ui.add([panel, hpBg, this.hpBar, xpBg, this.xpBar, this.hpText, this.xpText, this.timer, this.meta, this.slots, this.syn, this.interact, statsBtn]);
     this.hpBar.setDepth(1);
     this.root = ui;
   }
@@ -85,7 +96,7 @@ export class Hud {
     this.xpText.setText(`Ур. ${run.level}  ·  опыт ${Math.floor(run.xp)}/${need}`);
     this.timer.setText(formatTime(left));
     const room = getRoom(run.currentRoomId);
-    const debug = USE_DEBUG_ROOM_DURATION ? "  · debug 90с / релиз 10м" : "";
+    const debug = USE_DEBUG_ROOM_DURATION ? `  · debug ${DEBUG_CONFIG.roomDurationSeconds}с` : "";
     this.meta.setText(
       `${room.name}\nКомната #${run.roomIndex + 1}${debug}\nУбито: ${kills}\nСкрепки: ${run.paperclips}`,
     );
@@ -108,9 +119,23 @@ export class Hud {
         ? "Синергии:\n" + run.activeSynergies.map((s) => s.name).join("\n")
         : "Синергии: пока нет\nСоберите пары канцелярии",
     );
+    const key = run.artifacts.join(",");
+    if (key !== this.artKey) {
+      this.artKey = key;
+      this.arts.forEach((a) => a.destroy());
+      this.arts = run.artifacts.slice(0, 8).map((id, i) => {
+        const def = getArtifact(id);
+        return this.root.scene.add
+          .image(20 + i * 36, this.root.scene.scale.height - 24, tex(this.root.scene, def.sprite))
+          .setDisplaySize(28, 28)
+          .setScrollFactor(0)
+          .setDepth(101);
+      });
+    }
   }
 
   destroy(): void {
+    this.arts.forEach((a) => a.destroy());
     this.root.destroy(true);
   }
 }
