@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { BootScene } from "../scenes/BootScene";
+import { AutotestScene } from "../scenes/AutotestScene";
 import { CatalogScene } from "../scenes/CatalogScene";
 import { CharacterSelectScene } from "../scenes/CharacterSelectScene";
 import { CorridorScene } from "../scenes/CorridorScene";
@@ -25,6 +26,6 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
       debug: false,
     },
   },
-  scene: [BootScene, MainMenuScene, CatalogScene, CharacterSelectScene, GameScene, UpgradeScene, CorridorScene, GameOverScene],
+  scene: [BootScene, MainMenuScene, CatalogScene, AutotestScene, CharacterSelectScene, GameScene, UpgradeScene, CorridorScene, GameOverScene],
   roundPixels: true,
 };

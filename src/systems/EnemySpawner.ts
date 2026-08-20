@@ -13,8 +13,6 @@ import { run } from "./RunState";
 import { artifacts } from "./ArtifactSystem";
 
 const ROLE_MIX = [
-  "enemy_headset_manager",
-  "enemy_intern_coffee",
   "enemy_office_chair_rider",
   "enemy_micromanager",
   "enemy_calendar_assistant",
@@ -24,12 +22,25 @@ const ROLE_MIX = [
   "enemy_nda_bat",
 ];
 
+const SPECIAL_ROLES = new Set([
+  "charger",
+  "area_denier",
+  "burrower",
+  "shrine_hunter",
+  "buffer",
+  "ranged",
+  "shield",
+]);
+
+const EARLY_ROLES = new Set(["chaser", "sprinter", "erratic", "tank", "splitter"]);
+
 export class EnemySpawner {
   acc = 0;
   pulseUntil = 0;
   heatUntil = 0;
   budget = 0;
-  lastRate = 0.55;
+  lastRate = 0.75;
+  private specialCd = 0;
 
   spawnOne(ctx: BattleContext, id: string, x?: number, y?: number, elite?: boolean): Enemy | null {
     const group = ctx.enemies;
@@ -59,7 +70,7 @@ export class EnemySpawner {
       }
     }
     const makeElite = elite ?? chance(sc.elite + (artifacts.has("artifact_audit_seal") ? 0.04 : 0));
-    let xpMul = room.modifierId === "tank_xp" ? 1.35 : 1;
+    const xpMul = room.modifierId === "tank_xp" ? 1.35 : 1;
     en.spawn(px, py, def, sc.hp, sc.speed, sc.dmg, makeElite);
     en.xp = Math.round(en.xp * sc.xp * xpMul);
     this.budget += en.cost;
@@ -73,19 +84,26 @@ export class EnemySpawner {
     const room = getRoom(run.currentRoomId);
     const sc = scaleFor(run.roomIndex);
     const artSpawn = artifacts.has("artifact_urgent_stamp") ? 1.15 : 1;
-    const rate = Math.max(0.08, 0.55 / (sc.spawn * run.extraSpawnMul * DEBUG_CONFIG.enemySpawnMultiplier * artSpawn));
+    const late = ctx.now >= 85 ? 1.7 : ctx.now >= 55 ? 1.25 : 1;
+    const rate = Math.max(0.16, 0.75 / (sc.spawn * run.extraSpawnMul * DEBUG_CONFIG.enemySpawnMultiplier * artSpawn * late));
     this.lastRate = rate;
     this.acc += dt;
-    const n = run.roomIndex >= 4 ? 3 : run.roomIndex >= 2 ? 2 : 1;
+    this.specialCd = Math.max(0, this.specialCd - dt);
+    const n = ctx.now >= 70 || run.roomIndex >= 1 ? 2 : 1;
+    const earlyPool = room.enemies.filter((id) => EARLY_ROLES.has(getEnemy(id).behavior));
+    const basics = earlyPool.length ? earlyPool : room.enemies;
     if (this.acc >= rate) {
       this.acc = 0;
       for (let i = 0; i < n; i++) {
-        let id = pick(room.enemies);
-        if (chance(0.22 + afk * 0.08)) id = pick(ROLE_MIX);
-        if (room.modifierId === "tank_xp" && chance(0.35)) id = "enemy_paper_golem";
-        if (room.modifierId === "ceo_desk" && chance(0.12)) id = "enemy_lawyer_guard";
-        if (room.modifierId === "ceo_desk" && chance(0.1)) id = "enemy_printer_prophet";
-        if (afk > 1 && chance(0.25)) id = pick(["enemy_meeting_ghost", "enemy_micromanager", "enemy_office_chair_rider", "enemy_calendar_assistant"]);
+        let id = pick(ctx.now < 25 ? basics : room.enemies);
+        if (ctx.now >= 70 && chance(0.28 + afk * 0.06)) id = pick(ROLE_MIX);
+        else if (ctx.now >= 40 && chance(0.18 + afk * 0.05)) id = pick(ROLE_MIX);
+        else if (ctx.now >= 25 && chance(0.1 + afk * 0.04)) id = pick(ROLE_MIX);
+        if (room.modifierId === "tank_xp" && chance(0.28)) id = "enemy_paper_golem";
+        if (ctx.now >= 25 && room.modifierId === "ceo_desk" && chance(0.08)) id = "enemy_lawyer_guard";
+        if (ctx.now >= 25 && room.modifierId === "ceo_desk" && chance(0.07)) id = "enemy_printer_prophet";
+        if (ctx.now >= 25 && afk > 1 && chance(0.12)) id = pick(["enemy_meeting_ghost", "enemy_micromanager"]);
+        id = this.gateSpecial(ctx, id, basics);
         this.spawnOne(ctx, id);
       }
     }
@@ -123,7 +141,7 @@ export class EnemySpawner {
       if (room.modifierId === "hungry" && en.defId === "enemy_intern_coffee") spd *= 1.2;
       if (now < en.slowUntil || now < run.enemySlowUntil) spd *= 0.5;
       if (aura > 0 && Phaser.Math.Distance.Between(en.x, en.y, ctx.player.x, ctx.player.y) < aura) {
-        spd *= 0.62;
+        spd *= 0.78;
         en.slowUntil = Math.max(en.slowUntil, now + 0.15);
       }
       for (const c of coaches) {
@@ -153,7 +171,8 @@ export class EnemySpawner {
       if (en.dotUntil > now) ctx.damageEnemy(en, en.dotDps * dt);
       if (en.hitFlash > 0) {
         en.hitFlash -= dt;
-        en.setTint(en.elite ? 0xffcc66 : 0xffffff);
+        if (en.hitFlash <= 0) en.applyRoleTint();
+        else en.setTint(0xffffff);
       }
     }
     void moving;
@@ -163,13 +182,17 @@ export class EnemySpawner {
     const dx = ctx.player.x - en.x;
     const dy = ctx.player.y - en.y;
     const l = Math.hypot(dx, dy) || 1;
-    let vx = (dx / l) * spd;
-    let vy = (dy / l) * spd;
+    const body = ctx.player.body as Phaser.Physics.Arcade.Body;
+    const lead = l > 70 && l < 200 ? 0.12 : 0.05;
+    let vx = (dx / l) * spd + body.velocity.x * lead;
+    let vy = (dy / l) * spd + body.velocity.y * lead;
     if (en.erratic) {
       vx += Math.sin(ctx.now * 6 + en.x * 0.01) * 40 * en.erratic;
       vy += Math.cos(ctx.now * 5 + en.y * 0.01) * 40 * en.erratic;
     }
-    (en.body as Phaser.Physics.Arcade.Body).setVelocity(vx, vy);
+    const sl = Math.hypot(vx, vy) || 1;
+    const cap = spd * 1.12;
+    (en.body as Phaser.Physics.Arcade.Body).setVelocity((vx / sl) * Math.min(sl, cap), (vy / sl) * Math.min(sl, cap));
   }
 
   private moveCharger(ctx: BattleContext, en: Enemy, spd: number, dt: number): void {
@@ -198,9 +221,19 @@ export class EnemySpawner {
       if (en.chargeT <= 0) {
         en.chargeState = 0;
         en.chargeT = 2.2 + Math.random();
-        en.setTint(en.elite ? 0xffcc66 : 0xffffff);
+        en.applyRoleTint();
       }
     }
+  }
+
+  private gateSpecial(ctx: BattleContext, id: string, fallback: string[]): string {
+    const def = getEnemy(id);
+    if (!SPECIAL_ROLES.has(def.behavior)) return id;
+    if (ctx.now < 25 || this.specialCd > 0) return pick(fallback);
+    const list = ctx.enemies.getChildren() as Enemy[];
+    if (list.some((e) => e.active && e.role === def.behavior)) return pick(fallback);
+    this.specialCd = 8;
+    return id;
   }
 
   private moveRanged(ctx: BattleContext, en: Enemy, spd: number, dt: number): void {
@@ -231,7 +264,7 @@ export class EnemySpawner {
         pierce: 0,
         life: 2.2,
         texture: "weapon_toner_v2",
-        scale: 0.2,
+        scale: 0.16,
         kind: "ink",
         hostile: true,
       });
@@ -261,7 +294,7 @@ export class EnemySpawner {
     if (l < 46) {
       target.markUsed();
       ctx.toast("Ассистент испортил шрайн. Календарь победил.");
-      for (let i = 0; i < 6; i++) ctx.spawnEnemy("enemy_headset_manager", target.x, target.y);
+      for (let i = 0; i < 3; i++) ctx.spawnEnemy("enemy_headset_manager", target.x, target.y);
     }
   }
 

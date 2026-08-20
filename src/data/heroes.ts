@@ -33,7 +33,7 @@ export const HEROES: HeroDef[] = [
     unlocked: true,
     blurb: "Никто не отобрал права. Никто не знает, что они у него есть. XP прёт как бесплатный кофе.",
     trait: "+35% опыта совещаний",
-    stats: { xpMultiplier: 1.35, pickupRadius: 64, maxHp: 90, hp: 90 },
+    stats: { xpMultiplier: 1.35, pickupRadius: 64, maxHp: 100, hp: 100 },
   },
   {
     id: "hero_hr_oracle",
@@ -44,8 +44,8 @@ export const HEROES: HeroDef[] = [
     unlocked: true,
     blurb: "Контроль, страх и замедления. Разговор «на минутку» длится вечность.",
     trait: "Аура замедления вокруг и старт с проектором стыда",
-    stats: { cooldownMultiplier: 0.95, luck: 0.08 },
-    slowAura: 118,
+    stats: { cooldownMultiplier: 0.95, luck: 0.08, moveSpeed: 188 },
+    slowAura: 40,
   },
   {
     id: "hero_accountant",
@@ -56,7 +56,7 @@ export const HEROES: HeroDef[] = [
     unlocked: true,
     blurb: "Броня, криты, скрепки. Дебет с кредитом сходится только у врагов.",
     trait: "Броня, криты и больше скрепок с трупов",
-    stats: { armor: 4, critChance: 0.16, critMultiplier: 1.85, maxHp: 110, hp: 110 },
+    stats: { armor: 4, critChance: 0.16, critMultiplier: 1.85, maxHp: 118, hp: 118, moveSpeed: 208 },
     paperclipMultiplier: 2,
   },
   {
@@ -68,7 +68,7 @@ export const HEROES: HeroDef[] = [
     unlocked: true,
     blurb: "Много HP, большая область, медленный как согласование с юристами.",
     trait: "+HP и +area, ниже скорость",
-    stats: { maxHp: 150, hp: 150, areaMultiplier: 1.28, moveSpeed: 158, armor: 2 },
+    stats: { maxHp: 138, hp: 138, areaMultiplier: 1.25, moveSpeed: 158, armor: 2 },
   },
 ];
 

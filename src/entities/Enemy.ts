@@ -2,6 +2,19 @@ import Phaser from "phaser";
 import { tex } from "../game/assets";
 import type { EnemyBehavior, EnemyDef } from "../game/types";
 
+function tintForRole(role: EnemyBehavior): number {
+  if (role === "sprinter") return 0xffb089;
+  if (role === "tank" || role === "splitter") return 0xb8c4d4;
+  if (role === "ranged") return 0x9fd4ff;
+  if (role === "area_denier") return 0xd2a8ff;
+  if (role === "charger") return 0xff8a6a;
+  if (role === "buffer") return 0xa8e6a1;
+  if (role === "burrower") return 0xc4a574;
+  if (role === "shield") return 0x8ecae6;
+  if (role === "shrine_hunter") return 0xf5c16c;
+  return 0xffffff;
+}
+
 export class Enemy extends Phaser.Physics.Arcade.Sprite {
   defId = "";
   hp = 0;
@@ -35,6 +48,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   isBoss = false;
   bossId = "";
   cost = 1;
+  roleTint = 0xffffff;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y, "enemy_headset_manager");
@@ -48,8 +62,8 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.setActive(true);
     this.setVisible(true);
     this.setAlpha(1);
-    const big = def.behavior === "tank" || def.behavior === "elite" || def.behavior === "ranged" || def.behavior === "splitter" || def.behavior === "shield";
-    this.setScale(big ? 0.5 : 0.38);
+    const big = def.behavior === "tank" || def.behavior === "elite" || def.behavior === "splitter" || def.behavior === "shield";
+    this.setScale(big ? 0.42 : 0.32);
     this.radius = def.radius;
     this.hp = def.hp * hpMul * (elite ? 2.2 : 1);
     this.maxHp = this.hp;
@@ -79,13 +93,18 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.isBoss = false;
     this.bossId = "";
     this.cost = def.cost ?? 1;
+    this.roleTint = tintForRole(def.behavior);
     if (def.behavior === "burrower") this.setVisible(false);
     this.enableBody(true, x, y, true, true);
     if (!this.body) this.scene.physics.add.existing(this);
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setCircle(36, 28, 28);
     body.setImmovable(false);
-    this.setTint(elite ? 0xffcc66 : 0xffffff);
+    this.applyRoleTint();
+  }
+
+  applyRoleTint(): void {
+    this.setTint(this.elite ? 0xffcc66 : this.roleTint);
   }
 
   recycle(): void {

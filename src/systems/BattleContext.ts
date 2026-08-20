@@ -43,7 +43,7 @@ export interface BattleContext {
   releaseEnemy(en: Enemy): void;
   releaseProjectile(p: import("../entities/Projectile").Projectile): void;
   releasePickup(p: import("../entities/Pickup").Pickup): void;
-  hurtPlayer(amount: number): boolean;
+  hurtPlayer(amount: number, source?: string): boolean;
   damageEnemy(en: Enemy, dmg: number, hx?: number, hy?: number): void;
   showDamage(x: number, y: number, n: number): void;
   toast(msg: string): void;

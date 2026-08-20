@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { getBoss } from "../data/bosses";
 import { getHero } from "../data/heroes";
-import { getRoom } from "../data/rooms";
+import { getRoom, implementedRooms } from "../data/rooms";
 import { tex } from "../game/assets";
 import { Enemy } from "../entities/Enemy";
 import { Pickup } from "../entities/Pickup";
@@ -18,9 +18,11 @@ import {
   roomDuration,
 } from "../game/constants";
 import { DEBUG_CONFIG } from "../game/debugConfig";
-import type { PickupKind } from "../game/types";
+import type { PickupKind, UpgradeCard } from "../game/types";
 import type { BattleContext, GroundFx } from "../systems/BattleContext";
 import { artifacts } from "../systems/ArtifactSystem";
+import { autotest, type AutotestOutcome } from "../systems/AutotestSession";
+import { BotController } from "../systems/BotController";
 import { BossSystem } from "../systems/BossSystem";
 import { CollisionSystem } from "../systems/CollisionSystem";
 import { CompanionSystem } from "../systems/CompanionSystem";
@@ -65,12 +67,12 @@ export class GameScene extends Phaser.Scene implements BattleContext {
   private enemyPool!: ObjectPool<Enemy>;
   private projectilePool!: ObjectPool<Projectile>;
   private pickupPool!: ObjectPool<Pickup>;
-  private dmgPool!: ObjectPool<Phaser.GameObjects.Text>;
-  private hud!: Hud;
-  private toastUi!: Toast;
-  private statsPanel!: StatsPanel;
-  private bossBar!: BossHealthBar;
-  private debugOverlay!: DebugOverlay;
+  private dmgPool?: ObjectPool<Phaser.GameObjects.Text>;
+  private hud?: Hud;
+  private toastUi?: Toast;
+  private statsPanel?: StatsPanel;
+  private bossBar?: BossHealthBar;
+  private debugOverlay?: DebugOverlay;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private wasd!: Record<string, Phaser.Input.Keyboard.Key>;
   private roomTime = 0;
@@ -81,35 +83,63 @@ export class GameScene extends Phaser.Scene implements BattleContext {
   private fxG!: Phaser.GameObjects.Graphics;
   private pauseLayer?: Phaser.GameObjects.Container;
   private obstacles?: Phaser.Physics.Arcade.StaticGroup;
+  autoplay = false;
+  private bot = new BotController();
+  private cleaned = false;
+  private pendingOutcome: AutotestOutcome | null = null;
+  private pendingRestart = false;
 
   constructor() {
     super("GameScene");
   }
 
-  create(): void {
+  create(data?: { autoplay?: boolean }): void {
+    try {
+      this.bootCreate(data);
+    } catch (err) {
+      (window as unknown as { __lastErr?: string }).__lastErr = String(err);
+      console.error(err);
+      throw err;
+    }
+  }
+
+  private bootCreate(data?: { autoplay?: boolean }): void {
     this.now = 0;
     this.roomTime = 0;
     this.paused = false;
     this.choosing = false;
     this.ended = false;
+    this.cleaned = false;
+    this.pendingOutcome = null;
+    this.pendingRestart = false;
+    this.autoplay = !!data?.autoplay;
+    run.autoplay = this.autoplay;
+    this.bot = new BotController();
     this.groundFx = [];
-    this.nextCeo = 16;
+    this.nextCeo = 45;
     run.extraRoomTime = 0;
     run.extraSpawnMul = 1;
     run.enemySlowUntil = 0;
     artifacts.reset();
     this.danger.reset();
     this.bosses.reset();
+    // Автоплей крутит физику сам в stepWorld; иначе Phaser и dt*speed расходятся.
+    if (this.physics.world) this.physics.world.timeScale = 1;
 
     this.physics.world.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
     this.cameras.main.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
     this.cameras.main.setBackgroundColor("#cfc3ae");
-
-    this.drawOffice();
+    if (this.autoplay) {
+      this.cameras.main.setVisible(false);
+      this.physics.world.pause();
+    } else {
+      this.drawOffice();
+    }
 
     const hero = getHero(run.heroId);
     this.player = new Player(this, WORLD_WIDTH / 2, WORLD_HEIGHT / 2, tex(this, hero.sprite));
-    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    if (this.autoplay) this.player.setVisible(false);
+    else this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     if (this.obstacles) this.physics.add.collider(this.player, this.obstacles);
 
     this.enemies = this.physics.add.group({ runChildUpdate: false });
@@ -143,49 +173,63 @@ export class GameScene extends Phaser.Scene implements BattleContext {
         return p;
       },
       (p) => p.recycle(),
-      MAX_PICKUPS,
+      this.autoplay ? 80 : MAX_PICKUPS,
     );
-    this.dmgPool = new ObjectPool(
-      () =>
-        this.add
-          .text(0, 0, "", { fontFamily: "Segoe UI, Arial", fontSize: "14px", color: "#ffe08a", fontStyle: "bold" })
-          .setDepth(30)
-          .setVisible(false),
-      (t) => {
-        this.tweens.killTweensOf(t);
-        t.setVisible(false).setAlpha(1);
-      },
-      MAX_DAMAGE_NUMBERS,
-    );
+    if (!this.autoplay) {
+      this.dmgPool = new ObjectPool(
+        () =>
+          this.add
+            .text(0, 0, "", { fontFamily: "Segoe UI, Arial", fontSize: "14px", color: "#ffe08a", fontStyle: "bold" })
+            .setDepth(30)
+            .setVisible(false),
+        (t) => {
+          this.tweens.killTweensOf(t);
+          t.setVisible(false).setAlpha(1);
+        },
+        MAX_DAMAGE_NUMBERS,
+      );
+    }
     this.synergies.reset();
 
     this.shrines.bindDanger(this.danger);
     this.shrines.spawn(this);
     this.weapons.attach(this);
     this.fxG = this.add.graphics().setDepth(7);
-    this.hud = new Hud(this);
-    this.toastUi = new Toast(this);
-    this.statsPanel = new StatsPanel(this);
-    this.bossBar = new BossHealthBar(this);
-    this.debugOverlay = new DebugOverlay(this);
-    if (DEBUG_CONFIG.showStatsPanelByDefault) this.statsPanel.toggle(true);
-    this.toastUi.show(`Комната: ${getRoom(run.currentRoomId).name}. ${getRoom(run.currentRoomId).joke}`, 0, 4);
+    if (!this.autoplay) {
+      this.hud = new Hud(this);
+      this.toastUi = new Toast(this);
+      this.statsPanel = new StatsPanel(this);
+      this.bossBar = new BossHealthBar(this);
+      this.debugOverlay = new DebugOverlay(this);
+      if (DEBUG_CONFIG.showStatsPanelByDefault) this.statsPanel.toggle(true);
+      this.toastUi.show(`Комната: ${getRoom(run.currentRoomId).name}. ${getRoom(run.currentRoomId).joke}`, 0, 4);
+    }
 
-    this.cursors = this.input.keyboard!.createCursorKeys();
-    this.wasd = this.input.keyboard!.addKeys("W,A,S,D,E,SPACE,ESC,TAB") as Record<string, Phaser.Input.Keyboard.Key>;
-    this.wasd.ESC.on("down", () => this.togglePause());
-    this.input.keyboard!.on("keydown-TAB", (ev: KeyboardEvent) => {
-      ev.preventDefault();
-      this.statsPanel.toggle();
-    });
-    this.events.on("toggle-stats", () => this.statsPanel.toggle());
-
-    this.input.keyboard!.on("keydown-E", () => this.tryShrine());
-    this.input.keyboard!.on("keydown-SPACE", () => this.tryShrine());
+    if (!this.autoplay) {
+      this.cursors = this.input.keyboard!.createCursorKeys();
+      this.wasd = this.input.keyboard!.addKeys("W,A,S,D,E,SPACE,ESC,TAB") as Record<string, Phaser.Input.Keyboard.Key>;
+      this.wasd.ESC.on("down", () => this.togglePause());
+      this.input.keyboard!.on("keydown-TAB", (ev: KeyboardEvent) => {
+        ev.preventDefault();
+        this.statsPanel?.toggle();
+      });
+      this.events.on("toggle-stats", () => this.statsPanel?.toggle());
+      this.events.on("toggle-debug", () => this.debugOverlay?.toggle());
+      this.input.keyboard!.on("keydown-E", () => this.tryShrine());
+      this.input.keyboard!.on("keydown-SPACE", () => this.tryShrine());
+    }
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.scene.stop("UpgradeScene");
-      this.weapons.destroy();
-      this.companions.destroy();
+      try {
+        this.scene.stop("UpgradeScene");
+      } catch {
+        /* сцена апгрейда может уже не существовать */
+      }
+      if (!this.cleaned) {
+        this.weapons.destroy();
+        this.companions.destroy();
+        this.cleaned = true;
+      }
+      if (this.physics.world) this.physics.world.timeScale = 1;
     });
   }
 
@@ -245,8 +289,13 @@ export class GameScene extends Phaser.Scene implements BattleContext {
     this.danger.spawn(x, y, r, dmg, kind as import("../systems/DangerZoneSystem").ZoneKind, warn, life, slow);
   }
 
-  hurtPlayer(amount: number): boolean {
+  hurtPlayer(amount: number, source = "unknown"): boolean {
     if (DEBUG_CONFIG.godMode) return false;
+    if (this.autoplay && this.player.iframes <= 0) {
+      const kind = source.startsWith("zone:") ? "zone" : source.startsWith("proj:") ? "projectile" : "contact";
+      const name = source.includes(":") ? source.slice(source.indexOf(":") + 1) : source;
+      autotest.noteHit(kind, name, Math.max(1, amount - run.stats.armor));
+    }
     const dead = this.player.hurt(amount);
     if (dead && run.legalClause) {
       run.legalClause = false;
@@ -282,6 +331,7 @@ export class GameScene extends Phaser.Scene implements BattleContext {
       if (Math.abs(Phaser.Math.Angle.Wrap(ang - face)) < 1.1) dealt *= 0.4;
     }
     dealt = artifacts.onHitEnemy(this, en, dealt);
+    if (this.autoplay) autotest.noteDamage(dealt);
     en.hp -= dealt;
     en.hitFlash = 0.08;
     en.setTint(0xffffff);
@@ -290,11 +340,12 @@ export class GameScene extends Phaser.Scene implements BattleContext {
       en.x += Math.cos(ang) * 8;
       en.y += Math.sin(ang) * 8;
     }
-    if (dealt >= 10) this.showDamage(en.x, en.y - 18, Math.round(dealt));
+    if (!this.autoplay && (crit || dealt >= 28 || en.isBoss)) this.showDamage(en.x, en.y - 18, Math.round(dealt));
     if (en.hp <= 0) this.killEnemy(en);
   }
 
   showDamage(x: number, y: number, n: number): void {
+    if (!this.dmgPool) return;
     const t = this.dmgPool.acquire();
     if (!t) return;
     t.setText(String(n)).setPosition(x, y).setVisible(true).setAlpha(1);
@@ -303,12 +354,13 @@ export class GameScene extends Phaser.Scene implements BattleContext {
       y: y - 28,
       alpha: 0,
       duration: 500,
-      onComplete: () => this.dmgPool.release(t),
+      onComplete: () => this.dmgPool?.release(t),
     });
   }
 
   toast(msg: string): void {
-    this.toastUi.show(msg, this.now);
+    if (this.autoplay) return;
+    this.toastUi?.show(msg, this.now);
   }
 
   nearestEnemies(n: number): Enemy[] {
@@ -349,14 +401,17 @@ export class GameScene extends Phaser.Scene implements BattleContext {
     const clips = en.paperclips;
     const splitter = en.role === "splitter" && !en.noSplit;
     artifacts.onKill(this, en);
-    if (wasBoss) this.bosses.onBossKilled(this, en);
+    if (wasBoss) {
+      this.bosses.onBossKilled(this, en);
+      if (this.autoplay) autotest.bossKilled = true;
+    }
     run.kills += 1;
     this.spawnPickup(x, y, "xp", xp);
     const clipChance = 0.12 * run.paperclipMul() * (artifacts.has("artifact_black_budget") ? 1.5 : 1);
     if (chance(clipChance)) this.spawnPickup(x + 8, y, "paperclip", (clips || 1) * run.paperclipMul() * (artifacts.has("artifact_black_budget") ? 1.4 : 1));
-    if (chance(0.03 * (artifacts.has("artifact_black_budget") ? 0.5 : 1))) this.spawnPickup(x, y + 10, "heal", 18);
+    if (chance(0.02 * (artifacts.has("artifact_black_budget") ? 0.5 : 1))) this.spawnPickup(x, y + 10, "heal", 16);
     if (chance(0.015)) this.spawnPickup(x - 8, y, "magnet", 1);
-    if (chance(0.01)) this.spawnPickup(x, y - 8, "cookie", 40);
+    if (chance(0.01)) this.spawnPickup(x, y - 8, "cookie", 32);
     if (defId === "enemy_hr_slime" || (defId === "enemy_intern_coffee" && chance(0.4))) {
       this.groundFx.push({ x, y, r: 46, dmg: 6, life: 2.4, kind: "puddle", tick: 0 });
     }
@@ -408,11 +463,23 @@ export class GameScene extends Phaser.Scene implements BattleContext {
     const near = this.shrines.update(this);
     if (!near) return;
     const msg = this.shrines.activate(this, this.upgrades, this.synergies);
+    if (this.autoplay && near) autotest.noteShrine(near.def.id);
     if (msg) this.toast(msg);
     this.companions.sync(this);
   }
 
   private openUpgrades(): void {
+    if (this.autoplay) {
+      while (this.levels.hasPending()) {
+        const cards = this.upgrades.buildCards();
+        const card = this.pickAutoCard(cards);
+        this.upgrades.apply(card);
+        autotest.notePick(card.kind, card.id, card.title);
+        this.levels.afterChoice(this.synergies);
+      }
+      this.companions.sync(this);
+      return;
+    }
     this.choosing = true;
     this.scene.pause();
     this.scene.launch("UpgradeScene", {
@@ -426,6 +493,10 @@ export class GameScene extends Phaser.Scene implements BattleContext {
         if (this.levels.hasPending()) this.openUpgrades();
       },
     });
+  }
+
+  private pickAutoCard(cards: UpgradeCard[]): UpgradeCard {
+    return this.bot.pickUpgrade(cards, autotest.policy);
   }
 
   private togglePause(): void {
@@ -458,6 +529,17 @@ export class GameScene extends Phaser.Scene implements BattleContext {
     if (this.ended) return;
     this.ended = true;
     run.roomsCleared += 1;
+    if (this.autoplay) {
+      if (run.roomsCleared >= autotest.maxRooms) {
+        this.queueAutotestEnd("room_cap");
+        return;
+      }
+      const rooms = implementedRooms().filter((r) => r.id !== run.currentRoomId);
+      run.roomIndex += 1;
+      run.currentRoomId = pick(rooms.length ? rooms : implementedRooms()).id;
+      this.pendingRestart = true;
+      return;
+    }
     this.toast("Комната закрыта. В коридор, пока HR не одумался.");
     this.time.delayedCall(700, () => {
       this.cleanup();
@@ -468,28 +550,95 @@ export class GameScene extends Phaser.Scene implements BattleContext {
   private die(): void {
     if (this.ended) return;
     this.ended = true;
+    if (this.autoplay) {
+      this.queueAutotestEnd("death");
+      return;
+    }
     this.cleanup();
     this.scene.start("GameOverScene");
   }
 
+  private queueAutotestEnd(outcome: AutotestOutcome): void {
+    this.ended = true;
+    this.pendingOutcome = autotest.aborted ? "abort" : outcome;
+  }
+
+  private flushAutotest(): void {
+    if (this.pendingRestart) {
+      this.pendingRestart = false;
+      this.cleanup();
+      this.scene.restart({ autoplay: true });
+      return;
+    }
+    if (!this.pendingOutcome) return;
+    const outcome = this.pendingOutcome;
+    this.pendingOutcome = null;
+    autotest.completeCurrent(outcome);
+    this.cleanup();
+    if (this.physics.world) this.physics.world.timeScale = 1;
+    this.scene.stop();
+    this.game.events.emit("autotest-job-done");
+  }
+
   private cleanup(): void {
+    if (this.cleaned) return;
+    this.cleaned = true;
     this.weapons.destroy();
     this.companions.destroy();
-    this.hud.destroy();
-    this.toastUi.destroy();
-    this.statsPanel.destroy();
-    this.bossBar.destroy();
-    this.debugOverlay.destroy();
+    this.hud?.destroy();
+    this.toastUi?.destroy();
+    this.statsPanel?.destroy();
+    this.bossBar?.destroy();
+    this.debugOverlay?.destroy();
+  }
+
+  private stepWorld(dt: number): void {
+    const world = this.physics.world;
+    if (!world) return;
+    const wasPaused = world.isPaused;
+    if (wasPaused) world.resume();
+    world.update(this.now * 1000, dt * 1000);
+    world.postUpdate();
+    if (wasPaused) world.pause();
   }
 
   update(_t: number, delta: number): void {
-    if (this.ended || this.paused || this.choosing) return;
-    const dt = Math.min(0.05, delta / 1000);
+    if (this.paused || this.choosing) return;
+    if (this.ended) {
+      if (this.autoplay) this.flushAutotest();
+      return;
+    }
+    if (!this.autoplay) {
+      this.tick(Math.min(0.05, delta / 1000));
+      return;
+    }
+    if (autotest.aborted) {
+      this.queueAutotestEnd("abort");
+      this.flushAutotest();
+      return;
+    }
+    let remain = Math.min(0.24, (delta / 1000) * autotest.speed);
+    while (remain > 0 && !this.ended) {
+      const dt = Math.min(0.05, remain);
+      this.stepWorld(dt);
+      this.tick(dt);
+      remain -= dt;
+    }
+    this.flushAutotest();
+  }
+
+  private tick(dt: number): void {
     this.now += dt;
     run.runTime += dt;
     this.roomTime += dt;
 
-    this.player.updatePlayer(this.cursors, this.wasd, dt);
+    if (this.autoplay) {
+      this.shrines.update(this);
+      this.bot.steer(this, dt, this.danger, this.shrines);
+      if (this.bot.wantsShrine) this.tryShrine();
+    } else {
+      this.player.updatePlayer(this.cursors, this.wasd, dt);
+    }
     if (this.now < run.playerSlowUntil) {
       const body = this.player.body as Phaser.Physics.Arcade.Body;
       body.setVelocity(body.velocity.x * 0.55, body.velocity.y * 0.55);
@@ -500,41 +649,48 @@ export class GameScene extends Phaser.Scene implements BattleContext {
     this.danger.updateAfk(this, dt, this.player.moving);
     this.spawner.update(this, dt, this.player.moving, this.shrines.shrines, this.danger, this.danger.afkPressure);
     this.bosses.maybeSpawn(this, this.roomTime);
+    if (this.autoplay && this.bosses.boss?.active) autotest.bossReached = true;
     this.bosses.update(this, dt, this.danger);
     this.danger.update(this, dt);
     artifacts.update(this, dt);
     this.collisions.tickGround(this, dt);
-    this.collisions.tickPlayerHits(this.player, this.enemies, (dmg) => this.hurtPlayer(dmg));
+    this.collisions.tickPlayerHits(this.player, this.enemies, (dmg, source) => this.hurtPlayer(dmg, source));
     this.collectPickups(dt);
     this.shrines.update(this);
-    this.hud.setInteract(this.shrines.prompt());
-    this.hud.update(this.roomTime, run.kills);
-    this.statsPanel.refresh();
-    this.bossBar.update(this.bosses.boss, this.bosses.boss ? getBoss(this.bosses.defId).name : "");
-    this.debugOverlay.update({
-      roomTime: this.roomTime,
-      enemies: this.enemies.countActive(true),
-      projectiles: this.projectiles.countActive(true),
-      budget: this.spawner.budget,
-      rate: this.spawner.lastRate,
-      bossIn: (DEBUG_CONFIG.enabled ? DEBUG_CONFIG.firstBossAtSeconds : 90) - this.roomTime,
-      afk: this.danger.afkPressure,
-    });
-    this.toastUi.update(this.now);
-
-    this.fxG.clear();
-    this.danger.draw(this.fxG);
-    for (const g of this.groundFx) {
-      this.fxG.fillStyle(g.kind === "puddle" ? 0x5c4033 : g.kind === "mine" ? 0xc9a227 : 0x4a235a, 0.28);
-      this.fxG.fillCircle(g.x, g.y, g.r);
+    if (!this.autoplay) {
+      this.hud?.setInteract(this.shrines.prompt());
+      this.hud?.update(this.roomTime, run.kills);
+      this.statsPanel?.refresh();
+      this.bossBar?.update(this.bosses.boss, this.bosses.boss ? getBoss(this.bosses.defId).name : "");
+      this.debugOverlay?.update({
+        roomTime: this.roomTime,
+        enemies: this.enemies.countActive(true),
+        projectiles: this.projectiles.countActive(true),
+        budget: this.spawner.budget,
+        rate: this.spawner.lastRate,
+        bossIn: (DEBUG_CONFIG.enabled ? DEBUG_CONFIG.firstBossAtSeconds : 90) - this.roomTime,
+        afk: this.danger.afkPressure,
+      });
+      this.toastUi?.update(this.now);
+      this.fxG.clear();
+      this.danger.draw(this.fxG);
+      for (const g of this.groundFx) {
+        this.fxG.fillStyle(g.kind === "puddle" ? 0x5c4033 : g.kind === "mine" ? 0xc9a227 : 0x4a235a, 0.28);
+        this.fxG.fillCircle(g.x, g.y, g.r);
+      }
+      this.nextCeo -= dt;
+      if (this.nextCeo <= 0) {
+        this.nextCeo = 42 + Math.random() * 10;
+        if (!this.bosses.boss?.active) this.toast(`CEO: «${pick(CEO_QUOTES)}»`);
+      }
+    } else if (Math.floor(this.now * 4) !== Math.floor((this.now - dt) * 4)) {
+      autotest.pulse(this.enemies.countActive(true));
     }
 
-    this.nextCeo -= dt;
-    if (this.nextCeo <= 0) {
-      this.nextCeo = 22 + Math.random() * 18;
-      this.toast(`CEO: «${pick(CEO_QUOTES)}»`);
+    if (this.autoplay && run.runTime >= autotest.maxTime) {
+      this.queueAutotestEnd("time_cap");
+      return;
     }
-
     if (this.roomTime >= roomDuration() + run.extraRoomTime) this.completeRoom();
   }
 }

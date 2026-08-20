@@ -1,27 +1,91 @@
 import { COMPANIONS } from "../data/companions";
-import { getTome, TOMES } from "../data/tomes";
-import { getWeapon, WEAPONS } from "../data/weapons";
+import { TOMES } from "../data/tomes";
+import { WEAPONS } from "../data/weapons";
 import { TOME_SLOTS, WEAPON_SLOTS } from "../game/constants";
-import type { Rarity, UpgradeCard } from "../game/types";
-import { chance, shuffle } from "../utils/random";
+import type { Rarity, UpgradeCard, UpgradeKind } from "../game/types";
 import { artifacts } from "./ArtifactSystem";
 import { run } from "./RunState";
 
-function rarityOf(r: Rarity): number {
-  if (r === "legendary") return 4;
-  if (r === "epic") return 3;
-  if (r === "rare") return 2;
-  return 1;
+function keyOf(c: UpgradeCard): string {
+  return `${c.kind}:${c.id}`;
+}
+
+function rarityWeight(r: Rarity, luck: number): number {
+  let w = r === "legendary" ? 5 : r === "epic" ? 15 : r === "rare" ? 30 : 50;
+  if (r === "common") w = Math.max(22, w - luck * 28);
+  else w += luck * 36;
+  return w;
+}
+
+function kindWeights(level: number): Record<UpgradeKind, number> {
+  if (level <= 4) return { weapon: 45, tome: 25, stat: 20, companion: 10 };
+  if (level <= 8) return { weapon: 32, tome: 22, stat: 16, companion: 30 };
+  return { weapon: 28, tome: 20, stat: 14, companion: 38 };
+}
+
+function isOwned(card: UpgradeCard): boolean {
+  if (card.kind === "weapon") return Boolean(run.getWeapon(card.id));
+  if (card.kind === "tome") return run.tomes.some((t) => t.id === card.id);
+  if (card.kind === "companion") return run.companions.some((c) => c.id === card.id);
+  return false;
+}
+
+function pickWeighted(cards: UpgradeCard[], luck: number): UpgradeCard | null {
+  if (!cards.length) return null;
+  const weights = cards.map((c) => rarityWeight(c.rarity, luck));
+  let sum = 0;
+  for (const w of weights) sum += w;
+  let roll = Math.random() * sum;
+  for (let i = 0; i < cards.length; i++) {
+    roll -= weights[i];
+    if (roll <= 0) return cards[i];
+  }
+  return cards[cards.length - 1];
+}
+
+function pickByKind(cards: UpgradeCard[], luck: number): UpgradeCard | null {
+  if (!cards.length) return null;
+  const kw = kindWeights(run.level);
+  const kinds = [...new Set(cards.map((c) => c.kind))];
+  let sum = 0;
+  const ws = kinds.map((k) => {
+    const w = kw[k];
+    sum += w;
+    return w;
+  });
+  let roll = Math.random() * sum;
+  let kind = kinds[0];
+  for (let i = 0; i < kinds.length; i++) {
+    roll -= ws[i];
+    if (roll <= 0) {
+      kind = kinds[i];
+      break;
+    }
+  }
+  const ofKind = cards.filter((c) => c.kind === kind);
+  return pickWeighted(ofKind.length ? ofKind : cards, luck);
+}
+
+function take(from: UpgradeCard[], used: Set<string>, luck: number, preferKind?: boolean): UpgradeCard | null {
+  const open = from.filter((c) => !used.has(keyOf(c)));
+  const card = preferKind ? pickByKind(open, luck) : pickWeighted(open, luck);
+  if (!card) return null;
+  used.add(keyOf(card));
+  return card;
 }
 
 export class UpgradeSystem {
-  buildCards(): UpgradeCard[] {
+  private collectPool(): UpgradeCard[] {
     const pool: UpgradeCard[] = [];
-    const luck = run.stats.luck;
+    const slots = run.weaponCount();
+    const canNewWeapon = run.level >= 3 && slots < 4;
+    const canNewCompanion = run.weapons.length >= 2 && slots < WEAPON_SLOTS && slots < 4;
+    const companionDefs = COMPANIONS.filter((x) => x.implemented);
+    const companionPool = run.level <= 4 ? companionDefs.slice(0, 6) : companionDefs;
 
     for (const w of WEAPONS.filter((x) => x.implemented)) {
       const owned = run.getWeapon(w.id);
-      if (!owned && run.weaponCount() >= WEAPON_SLOTS) continue;
+      if (!owned && (slots >= WEAPON_SLOTS || !canNewWeapon)) continue;
       if (owned && owned.level >= w.maxLevel) continue;
       const next = (owned?.level ?? 0) + 1;
       pool.push({
@@ -49,18 +113,18 @@ export class UpgradeSystem {
       });
     }
 
-    for (const c of COMPANIONS.filter((x) => x.implemented)) {
+    for (const c of companionPool) {
       const owned = run.companions.find((x) => x.id === c.id);
-      if (!owned && run.weaponCount() >= WEAPON_SLOTS) continue;
+      if (!owned && (!canNewCompanion || slots >= WEAPON_SLOTS)) continue;
       if (owned && owned.level >= c.maxLevel) continue;
       pool.push({
         kind: "companion",
         id: c.id,
         title: c.name,
-        desc: c.desc,
+        desc: owned ? c.desc : `${c.desc} Занимает слот оружия.`,
         icon: c.sprite,
         rarity: c.rarity,
-        levelLabel: owned ? `Приспешник · ур. ${owned.level + 1}` : "Приспешник · занимает слот оружия",
+        levelLabel: owned ? `Приспешник · ур. ${owned.level + 1}` : "ЗАНИМАЕТ СЛОТ ОРУЖИЯ",
       });
     }
 
@@ -83,22 +147,43 @@ export class UpgradeSystem {
       },
     );
 
-    const weighted = shuffle(pool).sort((a, b) => {
-      const ra = rarityOf(a.rarity) + (chance(luck) ? 1 : 0);
-      const rb = rarityOf(b.rarity);
-      return rb - ra + Math.random() - 0.5;
-    });
+    return pool;
+  }
 
-    const picked: UpgradeCard[] = [];
+  buildCards(): UpgradeCard[] {
+    const pool = this.collectPool();
+    const luck = run.stats.luck;
     const used = new Set<string>();
+    const picked: UpgradeCard[] = [];
     const extra = artifacts.extraUpgradeOptions();
-    for (const c of weighted) {
-      const key = c.kind + c.id;
-      if (used.has(key)) continue;
-      used.add(key);
-      picked.push(c);
-      if (picked.length === 3 + extra) break;
+    const need = 3 + extra;
+    const recent = new Set(run.recentOfferIds);
+
+    const owned = pool.filter((c) => isOwned(c));
+    const fresh = pool.filter((c) => !isOwned(c) && c.kind !== "stat" && !recent.has(keyOf(c)));
+    const freshFallback = pool.filter((c) => !isOwned(c) && c.kind !== "stat");
+    const stats = pool.filter((c) => c.kind === "stat");
+
+    const a = take(owned, used, luck, true);
+    if (a) picked.push(a);
+
+    const b = take(fresh.length ? fresh : freshFallback, used, luck, true);
+    if (b) picked.push(b);
+
+    const leftover = pool.filter((c) => !used.has(keyOf(c)));
+    const wildPool = leftover.length ? leftover : pool;
+    if (stats.some((c) => !used.has(keyOf(c))) && Math.random() < 0.55) {
+      const s = take(stats, used, luck);
+      if (s) picked.push(s);
     }
+    while (picked.length < need) {
+      const next = take(wildPool, used, luck, true) ?? take(pool, used, luck);
+      if (!next) break;
+      picked.push(next);
+    }
+
+    run.recentOfferIds.push(...picked.map(keyOf));
+    if (run.recentOfferIds.length > 18) run.recentOfferIds.splice(0, run.recentOfferIds.length - 18);
     return picked;
   }
 
@@ -112,11 +197,9 @@ export class UpgradeSystem {
       if (owned) owned.level += 1;
       else run.tomes.push({ id: card.id, level: 1 });
       run.recomputeFromTomes();
-      const def = getTome(card.id);
       if (card.id === "tome_reverse_labor_code") {
         run.stats.hp = Math.min(run.stats.maxHp, run.stats.hp + 12);
       }
-      void def;
     } else if (card.kind === "companion") {
       const owned = run.companions.find((c) => c.id === card.id);
       if (owned) owned.level += 1;
@@ -127,11 +210,10 @@ export class UpgradeSystem {
     } else if (card.id === "stat_speed") {
       run.stats.moveSpeed *= 1.08;
     }
-    void getWeapon;
   }
 
   rareInstant(): UpgradeCard {
-    const rares = this.buildCards().filter((c) => c.kind !== "stat");
-    return rares[0] ?? this.buildCards()[0];
+    const pool = this.collectPool().filter((c) => c.kind !== "stat");
+    return pickWeighted(pool, run.stats.luck + 0.25) ?? this.collectPool()[0];
   }
 }

@@ -55,6 +55,10 @@ export class DebugOverlay {
     this.text.setVisible(DEBUG_CONFIG.showDebugOverlay && DEBUG_CONFIG.enabled);
   }
 
+  toggle(): void {
+    this.text.setVisible(!this.text.visible);
+  }
+
   update(info: {
     roomTime: number;
     enemies: number;

@@ -28,7 +28,7 @@ export class ProjectileSystem {
 
       if (p.hostile) {
         if (Phaser.Math.Distance.Between(p.x, p.y, ctx.player.x, ctx.player.y) < 26) {
-          ctx.hurtPlayer(p.dmg);
+          ctx.hurtPlayer(p.dmg, `proj:${p.kind}`);
           ctx.releaseProjectile(p);
         }
         continue;

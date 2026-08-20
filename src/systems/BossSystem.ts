@@ -68,11 +68,10 @@ export class BossSystem {
     if (this.atkA <= 0) {
       this.atkA = id === "boss_printer_colossus" ? 7 : 8;
       if (id === "boss_middle_manager" || id === "boss_ceo_assistant") {
-        const n = phase2 ? 6 : 4;
-        for (let i = 0; i < n; i++) ctx.spawnEnemy("enemy_headset_manager", b.x + (i - 2) * 28, b.y + 40);
+        for (let i = 0; i < (phase2 ? 4 : 2); i++) ctx.spawnEnemy("enemy_headset_manager", b.x + (i - 1) * 28, b.y + 40);
         ctx.toast("Срочный созвон. Коллеги уже в комнате.");
       } else if (id === "boss_printer_colossus") {
-        for (let i = 0; i < (phase2 ? 5 : 3); i++) ctx.spawnEnemy("enemy_paper_golem", b.x + i * 36, b.y);
+        for (let i = 0; i < (phase2 ? 3 : 2); i++) ctx.spawnEnemy("enemy_paper_golem", b.x + i * 36, b.y);
         ctx.groundFx.push({ x: b.x, y: b.y, r: 90, dmg: 22, life: 2.4, kind: "puddle", tick: 0 });
       } else if (id === "boss_chief_accountant") {
         for (let i = 0; i < 3; i++) ctx.spawnEnemy("enemy_spreadsheet_zombie");
@@ -83,8 +82,8 @@ export class BossSystem {
         run.playerSlowUntil = ctx.now + 3;
         danger.spawn(ctx.player.x, ctx.player.y, 80, 10, "slow", 0.7, 3, 0.5);
       } else if (id === "boss_calendar_hydra") {
-        for (let i = 0; i < 3; i++) {
-          danger.spawn(ctx.player.x + Math.cos(i * 2.1) * 90, ctx.player.y + Math.sin(i * 2.1) * 90, 50, 12, "meeting", 0.8, 2.5);
+        for (let i = 0; i < 2; i++) {
+          danger.spawn(ctx.player.x + Math.cos(i * 3.1) * 90, ctx.player.y + Math.sin(i * 3.1) * 90, 50, 12, "meeting", 0.8, 2.5);
         }
       } else {
         for (let i = 0; i < 4; i++) ctx.spawnEnemy("enemy_headset_manager");
@@ -97,7 +96,7 @@ export class BossSystem {
       const ang = Math.atan2(ctx.player.y - b.y, ctx.player.x - b.x);
       this.coneAng = ang;
       if (id === "boss_printer_colossus") {
-        for (let i = 0; i < (phase2 ? 5 : 3); i++) {
+        for (let i = 0; i < (phase2 ? 3 : 2); i++) {
           danger.spawn(ctx.player.x + (Math.random() - 0.5) * 220, ctx.player.y + (Math.random() - 0.5) * 180, 48, 16, "call", 1, 2.2);
         }
       } else if (id === "boss_ceo_assistant") {

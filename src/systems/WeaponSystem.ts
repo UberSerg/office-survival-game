@@ -34,7 +34,7 @@ export class WeaponSystem {
       this.orbits = this.orbits.filter((o) => o !== dead);
     }
     while (mine.length < amount) {
-      const spr = ctx.phaser.add.sprite(ctx.player.x, ctx.player.y, texture).setScale(0.28).setDepth(19);
+      const spr = ctx.phaser.add.sprite(ctx.player.x, ctx.player.y, texture).setScale(0.34).setDepth(19);
       const item: OrbitBody = { sprite: spr, ang: (mine.length / Math.max(1, amount)) * Math.PI * 2, weaponId };
       mine.push(item);
       this.orbits.push(item);
@@ -108,6 +108,10 @@ export class WeaponSystem {
     const cdr = run.tempCdr(now);
     this.laser?.clear();
     this.cone?.clear();
+    if (run.autoplay) {
+      this.laser?.setVisible(false);
+      this.cone?.setVisible(false);
+    }
 
     const orbitIds = new Set<string>();
 
@@ -142,9 +146,13 @@ export class WeaponSystem {
       }
 
       if (def.behavior === "laser") {
+        const range = 205 * st.area;
         const target = ctx.nearestEnemies(1)[0];
+        const inRange =
+          !!target &&
+          Phaser.Math.Distance.Between(ctx.player.x, ctx.player.y, target.x, target.y) <= range;
         const width = (run.flags.ctrlAltBurn && w.id === "weapon_laser_pointer" ? 3.4 : 2) * st.area;
-        if (target && t <= 0) {
+        if (inRange && target && t <= 0) {
           this.timers.set(w.id, cd);
           let dmg = st.damage * dmgMul;
           if (run.flags.ctrlAltBurn) dmg *= 1.25;
@@ -156,7 +164,7 @@ export class WeaponSystem {
             this.laserAgg = 0;
           }
         }
-        if (target) {
+        if (inRange && target && !run.autoplay) {
           this.laser?.lineStyle(width, run.flags.ctrlAltBurn ? 0xff6622 : 0xff3355, 0.85);
           this.laser?.beginPath();
           this.laser?.moveTo(ctx.player.x, ctx.player.y);
@@ -171,14 +179,16 @@ export class WeaponSystem {
         const ang = target
           ? Math.atan2(target.y - ctx.player.y, target.x - ctx.player.x)
           : ctx.player.facing;
-        const len = 210 * st.area * (run.flags.shameDeck ? 1.2 : 1);
+        const len = 120 * st.area * (run.flags.shameDeck ? 1.2 : 1);
         const half = 0.42 * st.area * (run.flags.shameDeck ? 1.15 : 1);
-        this.cone?.fillStyle(0xf4d03f, 0.16);
-        this.cone?.beginPath();
-        this.cone?.moveTo(ctx.player.x, ctx.player.y);
-        this.cone?.arc(ctx.player.x, ctx.player.y, len, ang - half, ang + half, false);
-        this.cone?.closePath();
-        this.cone?.fillPath();
+        if (!run.autoplay) {
+          this.cone?.fillStyle(0xf4d03f, 0.16);
+          this.cone?.beginPath();
+          this.cone?.moveTo(ctx.player.x, ctx.player.y);
+          this.cone?.arc(ctx.player.x, ctx.player.y, len, ang - half, ang + half, false);
+          this.cone?.closePath();
+          this.cone?.fillPath();
+        }
         if (t <= 0) {
           this.timers.set(w.id, cd);
           for (const obj of ctx.enemies.getChildren()) {
@@ -194,7 +204,7 @@ export class WeaponSystem {
             while (diff < -Math.PI) diff += Math.PI * 2;
             if (Math.abs(diff) <= half + 0.08) {
               ctx.damageEnemy(en, st.damage * dmgMul, ctx.player.x, ctx.player.y);
-              en.slowUntil = Math.max(en.slowUntil, now + 1.1 * st.duration);
+              en.slowUntil = Math.max(en.slowUntil, now + 0.28 * st.duration);
             }
           }
         }
@@ -223,7 +233,7 @@ export class WeaponSystem {
             pierce: st.pierce,
             life: st.duration,
             texture: def.sprite,
-            scale: 0.22 * st.area,
+            scale: 0.3 * st.area,
             kind: w.id === "weapon_paper_stack" ? "paper" : "shot",
           });
         }
@@ -245,7 +255,7 @@ export class WeaponSystem {
             pierce: st.pierce,
             life: st.duration,
             texture: def.sprite,
-            scale: w.id === "weapon_business_cards" ? 0.2 : 0.18,
+            scale: w.id === "weapon_business_cards" ? 0.28 : 0.26,
             kind: w.id === "weapon_business_cards" ? "card" : "staple",
             slow: w.id === "weapon_business_cards" && run.flags.shameDeck ? 0.9 : 0,
           });
@@ -302,7 +312,7 @@ export class WeaponSystem {
         pierce: 0,
         life: 0.28,
         texture: "weapon_keyboard",
-        scale: 0.16 * st.area,
+        scale: 0.22 * st.area,
         kind: "key",
       });
     }
@@ -326,7 +336,7 @@ export class WeaponSystem {
         bounce: Math.max(2, bounces),
         life: st.duration,
         texture,
-        scale: 0.26 * st.area,
+        scale: 0.32 * st.area,
         kind: "pizza",
       });
     }

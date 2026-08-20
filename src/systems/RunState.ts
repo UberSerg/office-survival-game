@@ -9,7 +9,7 @@ function baseStats(): PlayerStats {
     maxHp: 100,
     hp: 100,
     moveSpeed: 200,
-    damageMultiplier: 1,
+    damageMultiplier: 0.82,
     cooldownMultiplier: 1,
     areaMultiplier: 1,
     durationMultiplier: 1,
@@ -80,6 +80,8 @@ export class RunState {
   killBurst = 0;
   killBurstT = 0;
   empoweredShrine = false;
+  recentOfferIds: string[] = [];
+  autoplay = false;
 
   start(heroId: string): void {
     const hero = getHero(heroId);
@@ -118,6 +120,8 @@ export class RunState {
     this.killBurst = 0;
     this.killBurstT = 0;
     this.empoweredShrine = false;
+    this.recentOfferIds = [];
+    this.autoplay = false;
     this.flags = emptyFlags();
     if (DEBUG_CONFIG.enabled && DEBUG_CONFIG.startingLevel > 1) {
       this.level = DEBUG_CONFIG.startingLevel;
@@ -127,7 +131,7 @@ export class RunState {
   }
 
   xpNeed(): number {
-    return Math.floor(10 * Math.pow(1.25, this.level - 1) + this.level * 3);
+    return Math.floor(14 * Math.pow(1.32, this.level - 1) + this.level * 5);
   }
 
   addXp(raw: number): void {

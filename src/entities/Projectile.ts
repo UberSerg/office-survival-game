@@ -42,7 +42,11 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     this.slow = opts.slow ?? 0;
     this.hit = new Set();
     this.setTexture(opts.texture);
-    this.setScale(opts.scale);
+    const scale = opts.hostile ? opts.scale * 0.85 : opts.scale * 1.22;
+    this.setScale(scale);
+    this.clearTint();
+    if (opts.hostile) this.setTint(0x5a4a62);
+    else this.setTint(0xfff4d6);
     this.setRotation(Math.atan2(opts.vy, opts.vx));
     this.enableBody(true, opts.x, opts.y, true, true);
     this.setActive(true);

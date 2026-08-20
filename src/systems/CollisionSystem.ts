@@ -6,7 +6,7 @@ import type { BattleContext } from "./BattleContext";
 import { run } from "./RunState";
 
 export class CollisionSystem {
-  tickPlayerHits(player: Player, enemies: Phaser.Physics.Arcade.Group, onHit: (dmg: number) => boolean): void {
+  tickPlayerHits(player: Player, enemies: Phaser.Physics.Arcade.Group, onHit: (dmg: number, source: string) => boolean): void {
     const list = enemies.getChildren() as Enemy[];
     for (const en of list) {
       if (!en.active) continue;
@@ -15,7 +15,7 @@ export class CollisionSystem {
           run.pickupPenaltyUntil = 6;
           run.recomputeFromTomes();
         }
-        onHit(en.contactDamage);
+        onHit(en.contactDamage, en.isBoss ? `boss:${en.bossId || en.defId}` : en.defId);
         return;
       }
     }

@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { implementedShrines } from "../data/shrines";
 import { Shrine } from "../entities/Shrine";
-import { INTERACT_RANGE, WORLD_HEIGHT, WORLD_WIDTH } from "../game/constants";
+import { INTERACT_RANGE, WORLD_HEIGHT, WORLD_WIDTH, maxEnemies } from "../game/constants";
 import { DEBUG_CONFIG } from "../game/debugConfig";
 import { dist } from "../utils/math";
 import { chance, pick } from "../utils/random";
@@ -25,7 +25,7 @@ export class ShrineSystem {
     this.shrines.forEach((s) => s.destroy());
     this.shrines = [];
     const pool = implementedShrines();
-    const count = DEBUG_CONFIG.enabled ? DEBUG_CONFIG.shrineCountPerRoom : 4;
+    const count = run.roomIndex === 0 ? 2 : Math.min(4, 2 + run.roomIndex);
     const start = run.roomIndex % pool.length;
     const defs = Array.from({ length: count }, (_, i) => pool[(start + i) % pool.length]);
     const spots = [
@@ -61,8 +61,15 @@ export class ShrineSystem {
   prompt(): string {
     const s = this.nearest;
     if (!s || s.used) return "";
-    const emp = run.empoweredShrine && s === this.shrines[0] ? " [УСИЛЕН подписью CEO] " : "";
-    return `E / Пробел — ${s.def.name}${emp}\nБонус: ${s.def.effect}\nРиск: ${s.def.sideEffect}`;
+    const emp = run.empoweredShrine && s === this.shrines[0] ? " усилен." : "";
+    const risk = s.def.sideEffect.split(/[.(]/)[0];
+    return `E — ${s.def.name.replace("Шрайн ", "")}.${emp} Риск: ${risk}`;
+  }
+
+  private wave(ctx: BattleContext, id: string, n: number): void {
+    const room = Math.max(0, maxEnemies() - ctx.enemies.countActive(true) - 6);
+    const k = Math.min(n, room, 6);
+    for (let i = 0; i < k; i++) ctx.spawnEnemy(id);
   }
 
   activate(ctx: BattleContext, upgrades: UpgradeSystem, synergies: SynergySystem): string {
@@ -74,7 +81,7 @@ export class ShrineSystem {
     if (id === "shrine_bonus") {
       run.shrineBonusDamage = 1.5;
       run.damageBuffUntil = now + 60;
-      for (let i = 0; i < 14; i++) ctx.spawnEnemy("enemy_headset_manager");
+      this.wave(ctx, "enemy_headset_manager", 5);
       return `${s.def.name}: +50% урона. Коллеги уже скидываются на «подарок».`;
     }
     if (id === "shrine_overtime") {
@@ -92,19 +99,20 @@ export class ShrineSystem {
         ctx.toast(`CEO выдал «${card.title}».`);
       }
       ctx.spawnEnemy("enemy_lawyer_guard", undefined, undefined, true);
-      for (let i = 0; i < 6; i++) ctx.spawnEnemy("enemy_headset_manager");
+      this.wave(ctx, "enemy_headset_manager", 4);
       return `${s.def.name}: редкая награда. Юрист уже в лифте.`;
     }
     if (id === "shrine_cookie") {
       run.stats.hp = run.stats.maxHp;
-      for (let i = 0; i < 16; i++) ctx.spawnEnemy("enemy_intern_coffee");
+      this.wave(ctx, "enemy_intern_coffee", 6);
       return `${s.def.name}: вы сыты. Стажёры — нет.`;
     }
     if (id === "shrine_open_space") {
       run.shrinePickupBonus += 48;
-      run.extraSpawnMul = Math.max(run.extraSpawnMul, 1.45);
+      run.extraSpawnMul = Math.max(run.extraSpawnMul, 1.25);
       run.recomputeFromTomes();
-      for (let i = 0; i < 12; i++) ctx.spawnEnemy(i % 2 ? "enemy_rat_badge" : "enemy_headset_manager");
+      this.wave(ctx, "enemy_headset_manager", 4);
+      this.wave(ctx, "enemy_rat_badge", 2);
       return `${s.def.name}: XP слышно через перегородку.`;
     }
     if (id === "shrine_approval") {
@@ -124,9 +132,7 @@ export class ShrineSystem {
     }
     if (id === "shrine_fast_sync") {
       run.addXp(run.xpNeed());
-      this.danger?.spawn(ctx.player.x + 70, ctx.player.y, 54, 10, "meeting", 0.8, 2.6);
-      this.danger?.spawn(ctx.player.x - 70, ctx.player.y, 54, 10, "meeting", 0.8, 2.6);
-      this.danger?.spawn(ctx.player.x, ctx.player.y + 70, 54, 10, "meeting", 0.9, 2.6);
+      this.danger?.spawn(ctx.player.x, ctx.player.y, 54, 10, "meeting", 0.9, 2.6);
       return `${s.def.name}: уровень получен. Календарь уже вокруг.`;
     }
     if (id === "shrine_vip_elevator") {
@@ -138,7 +144,6 @@ export class ShrineSystem {
       run.techPower = Math.max(run.techPower, 1.35);
       run.stats.companionPowerMultiplier += 0.25;
       this.danger?.spawn(ctx.player.x, ctx.player.y, 70, 12, "shock", 0.8, 3);
-      this.danger?.spawn(ctx.player.x + 120, ctx.player.y - 40, 60, 12, "shock", 1, 3);
       return `${s.def.name}: техно-уроны сильнее. Пол под напряжением.`;
     }
     if (id === "shrine_budget_cut") {

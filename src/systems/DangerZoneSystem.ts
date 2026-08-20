@@ -31,6 +31,7 @@ export class DangerZoneSystem {
   }
 
   spawn(x: number, y: number, r: number, dmg: number, kind: ZoneKind, warn = 0.9, life = 3.2, slow = 0): void {
+    if (this.zones.length >= 3) return;
     const extra = artifacts.has("artifact_calendar_shard") ? 1.25 : 1;
     this.zones.push({
       x,
@@ -52,9 +53,9 @@ export class DangerZoneSystem {
     else this.afkT = Math.max(0, this.afkT - dt * 1.6);
     if (this.afkT > 4) {
       this.afkPressure = Math.min(3, this.afkPressure + dt * 0.35);
-      if (Math.random() < dt * (0.35 + this.afkPressure * 0.2)) {
+      if (this.zones.length < 3 && Math.random() < dt * (0.12 + this.afkPressure * 0.08)) {
         this.spawn(ctx.player.x + (Math.random() - 0.5) * 90, ctx.player.y + (Math.random() - 0.5) * 90, 54, 8, "meeting", 0.8, 2.4, 0.35);
-        if (this.afkPressure > 1.2 && Math.random() < 0.4) ctx.toast("CEO: «Вы замерли. Календарь уже рядом.»");
+        if (this.afkPressure > 1.6 && Math.random() < 0.15) ctx.toast("CEO: «Вы замерли. Календарь уже рядом.»");
       }
     } else {
       this.afkPressure = Math.max(0, this.afkPressure - dt * 0.5);
@@ -72,7 +73,7 @@ export class DangerZoneSystem {
       z.life -= dt;
       const d = Phaser.Math.Distance.Between(ctx.player.x, ctx.player.y, z.x, z.y);
       if (d < z.r + 18) {
-        ctx.hurtPlayer(z.dmg * dt);
+        ctx.hurtPlayer(z.dmg * dt, `zone:${z.kind}`);
         if (z.slow > 0) run.playerSlowUntil = Math.max(run.playerSlowUntil, ctx.now + z.slow);
       }
       if (z.life <= 0) this.zones.splice(i, 1);
@@ -82,13 +83,15 @@ export class DangerZoneSystem {
   draw(g: Phaser.GameObjects.Graphics): void {
     for (const z of this.zones) {
       if (!z.active) {
-        g.lineStyle(3, 0xe74c3c, 0.85);
+        g.lineStyle(3, 0xe74c3c, 0.9);
         g.strokeCircle(z.x, z.y, z.r);
-        g.fillStyle(0xe74c3c, 0.12);
+        g.fillStyle(0xe74c3c, 0.05);
         g.fillCircle(z.x, z.y, z.r);
       } else {
         const color = z.kind === "shock" ? 0x5dade2 : z.kind === "slow" ? 0xaf7ac5 : 0xc0392b;
-        g.fillStyle(color, 0.28);
+        g.lineStyle(2, color, 0.7);
+        g.strokeCircle(z.x, z.y, z.r);
+        g.fillStyle(color, 0.12);
         g.fillCircle(z.x, z.y, z.r);
       }
     }

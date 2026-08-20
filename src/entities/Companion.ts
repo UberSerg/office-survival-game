@@ -16,7 +16,7 @@ export class Companion extends Phaser.GameObjects.Sprite {
     scene.add.existing(this);
     this.def = def;
     this.level = level;
-    this.setScale(0.34);
+    this.setScale(0.4);
     this.setDepth(19);
   }
 }

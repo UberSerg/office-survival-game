@@ -13,7 +13,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.setDepth(20);
-    this.setScale(0.42);
+    this.setScale(0.55);
     this.setCircle(40, 24, 24);
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setCollideWorldBounds(true);
@@ -21,20 +21,18 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     body.setDrag(0, 0);
   }
 
-  updatePlayer(cursors: Phaser.Types.Input.Keyboard.CursorKeys, wasd: Record<string, Phaser.Input.Keyboard.Key>, dt: number): void {
+  updateMove(ax: number, ay: number, dt: number): void {
     const body = this.body as Phaser.Physics.Arcade.Body;
+    const l = Math.hypot(ax, ay);
     let dx = 0;
     let dy = 0;
-    if (cursors.left.isDown || wasd.A.isDown) dx -= 1;
-    if (cursors.right.isDown || wasd.D.isDown) dx += 1;
-    if (cursors.up.isDown || wasd.W.isDown) dy -= 1;
-    if (cursors.down.isDown || wasd.S.isDown) dy += 1;
-    this.moving = dx !== 0 || dy !== 0;
-    if (this.moving) {
-      const l = Math.hypot(dx, dy);
-      dx /= l;
-      dy /= l;
+    if (l > 0.05) {
+      dx = ax / l;
+      dy = ay / l;
       this.facing = Math.atan2(dy, dx);
+      this.moving = true;
+    } else {
+      this.moving = false;
     }
     const speed = run.stats.moveSpeed;
     body.setVelocity(dx * speed, dy * speed);
@@ -48,11 +46,21 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     }
   }
 
+  updatePlayer(cursors: Phaser.Types.Input.Keyboard.CursorKeys, wasd: Record<string, Phaser.Input.Keyboard.Key>, dt: number): void {
+    let dx = 0;
+    let dy = 0;
+    if (cursors.left.isDown || wasd.A.isDown) dx -= 1;
+    if (cursors.right.isDown || wasd.D.isDown) dx += 1;
+    if (cursors.up.isDown || wasd.W.isDown) dy -= 1;
+    if (cursors.down.isDown || wasd.S.isDown) dy += 1;
+    this.updateMove(dx, dy, dt);
+  }
+
   hurt(amount: number): boolean {
     if (this.iframes > 0) return false;
     const reduced = Math.max(1, amount - run.stats.armor);
     run.stats.hp -= reduced;
-    this.iframes = 0.7;
+    this.iframes = 0.67;
     return run.stats.hp <= 0;
   }
 }

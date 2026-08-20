@@ -30,7 +30,7 @@ export class CompanionSystem {
 
   update(ctx: BattleContext, dt: number): void {
     this.sync(ctx);
-    const pow = run.stats.companionPowerMultiplier * run.tempDamageMul(ctx.now);
+    const pow = run.stats.companionPowerMultiplier * run.stats.damageMultiplier * run.tempDamageMul(ctx.now);
     this.sprites.forEach((c, idx) => {
       c.timer -= dt;
       const followA = idx * 2.1;
@@ -219,7 +219,7 @@ export class CompanionSystem {
               pierce: snitch ? 3 : 1,
               life: 1.6,
               texture: "weapon_paper_stack",
-              scale: 0.2,
+              scale: 0.26,
               kind: "complaint",
               homing: true,
             });

@@ -94,6 +94,18 @@ export class MainMenuScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     catBtn.on("pointerup", () => this.scene.start("CatalogScene"));
+
+    const autoY = h / 2 + 168;
+    const autoBtn = this.add.rectangle(catX, autoY, 280, 48, 0x5a3a28).setInteractive({ useHandCursor: true });
+    this.add
+      .text(catX, autoY, "АВТОТЕСТЫ", {
+        fontFamily: "Segoe UI, Arial",
+        fontSize: "18px",
+        color: "#fff6e8",
+        fontStyle: "bold",
+      })
+      .setOrigin(0.5);
+    autoBtn.on("pointerup", () => this.scene.start("AutotestScene"));
     void tex;
   }
 }

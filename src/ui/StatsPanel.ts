@@ -1,3 +1,6 @@
+import { getCompanion } from "../data/companions";
+import { getTome } from "../data/tomes";
+import { getWeapon } from "../data/weapons";
 import Phaser from "phaser";
 import { run } from "../systems/RunState";
 import { scaleFor } from "../systems/DifficultyScaler";
@@ -32,6 +35,10 @@ export class StatsPanel {
     if (!this.visible) return;
     const s = run.stats;
     const sc = scaleFor(run.roomIndex);
+    const weps = run.weapons.map((w) => `${getWeapon(w.id).name} ${w.level}`).join(", ") || "—";
+    const comps = run.companions.map((c) => `${getCompanion(c.id).name} ${c.level}`).join(", ") || "—";
+    const tomes = run.tomes.map((t) => `${getTome(t.id).name} ${t.level}`).join(", ") || "—";
+    const syn = run.activeSynergies.length ? run.activeSynergies.map((s) => s.name).join(", ") : "пока нет";
     this.text.setText(
       [
         "Карточка страдальца  ·  TAB скрыть",
@@ -44,9 +51,11 @@ export class StatsPanel {
         `Крит ${(s.critChance * 100).toFixed(0)}% ×${s.critMultiplier.toFixed(2)}`,
         `Удача ${s.luck.toFixed(2)}   реген ${s.regen.toFixed(1)}`,
         `Приспешники ×${s.companionPowerMultiplier.toFixed(2)}`,
-        `Оружия ${run.weapons.length}  фолианты ${run.tomes.length}`,
-        `Артефакты ${run.artifacts.length}  синергии ${run.activeSynergies.length}`,
-        `Комната #${run.roomIndex + 1}  сложность HP×${sc.hp.toFixed(2)}`,
+        `Оружие: ${weps}`,
+        `Приспешники: ${comps}`,
+        `Фолианты: ${tomes}`,
+        `Синергии: ${syn}`,
+        `Артефакты ${run.artifacts.length}  ·  комната #${run.roomIndex + 1}  HP×${sc.hp.toFixed(2)}`,
       ].join("\n"),
     );
   }
