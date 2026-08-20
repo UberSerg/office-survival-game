@@ -11,6 +11,7 @@ import type { DangerZoneSystem } from "./DangerZoneSystem";
 import { run } from "./RunState";
 import { SynergySystem } from "./SynergySystem";
 import type { UpgradeSystem } from "./UpgradeSystem";
+import { vfx } from "./VfxSystem";
 
 export class ShrineSystem {
   shrines: Shrine[] = [];
@@ -25,7 +26,11 @@ export class ShrineSystem {
     this.shrines.forEach((s) => s.destroy());
     this.shrines = [];
     const pool = implementedShrines();
-    const count = run.roomIndex === 0 ? 2 : Math.min(4, 2 + run.roomIndex);
+    const count = DEBUG_CONFIG.enabled
+      ? Math.max(1, Math.min(6, DEBUG_CONFIG.shrineCountPerRoom))
+      : run.roomIndex === 0
+        ? 2
+        : Math.min(4, 2 + run.roomIndex);
     const start = run.roomIndex % pool.length;
     const defs = Array.from({ length: count }, (_, i) => pool[(start + i) % pool.length]);
     const spots = [
@@ -48,6 +53,7 @@ export class ShrineSystem {
     this.nearest = null;
     let best = INTERACT_RANGE;
     for (const s of this.shrines) {
+      if (!s.used) s.tickIdle(ctx.now);
       if (s.used) continue;
       const d = dist(ctx.player.x, ctx.player.y, s.x, s.y);
       if (d < best) {
@@ -78,6 +84,7 @@ export class ShrineSystem {
     s.markUsed();
     const id = s.def.id;
     const now = ctx.now;
+    vfx.play("vfx_shrine_activation", s.x, s.y, 0.7);
     if (id === "shrine_bonus") {
       run.shrineBonusDamage = 1.5;
       run.damageBuffUntil = now + 60;

@@ -14,6 +14,7 @@ export const DEBUG_CONFIG = {
   showDebugOverlay: false,
   maxEnemiesDebug: 120,
   maxProjectilesDebug: 180,
+  fxQuality: "full" as "full" | "low" | "off",
 };
 
 export function debugRoomDuration(): number {

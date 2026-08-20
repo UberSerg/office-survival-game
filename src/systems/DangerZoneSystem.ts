@@ -31,7 +31,7 @@ export class DangerZoneSystem {
   }
 
   spawn(x: number, y: number, r: number, dmg: number, kind: ZoneKind, warn = 0.9, life = 3.2, slow = 0): void {
-    if (this.zones.length >= 3) return;
+    if (this.zones.length >= 4) return;
     const extra = artifacts.has("artifact_calendar_shard") ? 1.25 : 1;
     this.zones.push({
       x,
@@ -51,11 +51,11 @@ export class DangerZoneSystem {
     const spd = body ? Math.hypot(body.velocity.x, body.velocity.y) : 0;
     if (!moving || spd < 10) this.afkT += dt;
     else this.afkT = Math.max(0, this.afkT - dt * 1.6);
-    if (this.afkT > 4) {
-      this.afkPressure = Math.min(3, this.afkPressure + dt * 0.35);
-      if (this.zones.length < 3 && Math.random() < dt * (0.12 + this.afkPressure * 0.08)) {
-        this.spawn(ctx.player.x + (Math.random() - 0.5) * 90, ctx.player.y + (Math.random() - 0.5) * 90, 54, 8, "meeting", 0.8, 2.4, 0.35);
-        if (this.afkPressure > 1.6 && Math.random() < 0.15) ctx.toast("CEO: «Вы замерли. Календарь уже рядом.»");
+    if (this.afkT > 2.2) {
+      this.afkPressure = Math.min(3, this.afkPressure + dt * 0.55);
+      if (this.zones.length < 4 && Math.random() < dt * (0.22 + this.afkPressure * 0.14)) {
+        this.spawn(ctx.player.x + (Math.random() - 0.5) * 110, ctx.player.y + (Math.random() - 0.5) * 110, 58, 10, "meeting", 0.7, 2.6, 0.4);
+        if (this.afkPressure > 1.2 && Math.random() < 0.18) ctx.toast("CEO: «Вы замерли. Календарь уже рядом.»");
       }
     } else {
       this.afkPressure = Math.max(0, this.afkPressure - dt * 0.5);

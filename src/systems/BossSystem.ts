@@ -8,6 +8,7 @@ import type { BattleContext } from "./BattleContext";
 import type { DangerZoneSystem } from "./DangerZoneSystem";
 import { run } from "./RunState";
 import type { Enemy } from "../entities/Enemy";
+import { vfx } from "./VfxSystem";
 
 export class BossSystem {
   spawned = false;
@@ -49,8 +50,10 @@ export class BossSystem {
     en.spawn(ctx.player.x + 220, ctx.player.y - 40, fake, 1, 1, 1, true);
     en.isBoss = true;
     en.bossId = def.id;
-    en.setScale(0.72);
+    en.setScale(en.baseScale);
+    en.setBossPose(0);
     this.boss = en;
+    vfx.play("vfx_boss_warning", en.x, en.y, 1.1);
     ctx.toast(`Босc: ${def.name}. ${def.desc}`);
   }
 
@@ -67,6 +70,10 @@ export class BossSystem {
 
     if (this.atkA <= 0) {
       this.atkA = id === "boss_printer_colossus" ? 7 : 8;
+      b.setBossPose(phase2 ? 2 : 1);
+      ctx.phaser.time.delayedCall(420, () => {
+        if (b.active) b.setBossPose(phase2 ? 2 : 0);
+      });
       if (id === "boss_middle_manager" || id === "boss_ceo_assistant") {
         for (let i = 0; i < (phase2 ? 4 : 2); i++) ctx.spawnEnemy("enemy_headset_manager", b.x + (i - 1) * 28, b.y + 40);
         ctx.toast("Срочный созвон. Коллеги уже в комнате.");

@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { v4Tex } from "./v4/visualResolver";
 
 export const V2_IMAGES: Array<[string, string]> = [
   ["hero_clerk_v2", "assets/sprites/heroes/hero_clerk_v2.png"],
@@ -158,6 +159,8 @@ const FALLBACK: Record<string, string> = {
 };
 
 export function tex(scene: Phaser.Scene, key: string): string {
+  const v4 = v4Tex(scene, key);
+  if (v4) return v4;
   if (scene.textures.exists(key) && key !== "__MISSING") return key;
   const mapped = FALLBACK[key];
   if (mapped && scene.textures.exists(mapped)) return mapped;

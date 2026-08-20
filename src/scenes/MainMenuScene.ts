@@ -106,6 +106,18 @@ export class MainMenuScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     autoBtn.on("pointerup", () => this.scene.start("AutotestScene"));
+
+    const labY = h / 2 + 226;
+    const labBtn = this.add.rectangle(catX, labY, 280, 48, 0x28485a).setInteractive({ useHandCursor: true });
+    this.add
+      .text(catX, labY, "ЛАБЫ V4", {
+        fontFamily: "Segoe UI, Arial",
+        fontSize: "18px",
+        color: "#fff6e8",
+        fontStyle: "bold",
+      })
+      .setOrigin(0.5);
+    labBtn.on("pointerup", () => this.scene.start("LabsScene"));
     void tex;
   }
 }

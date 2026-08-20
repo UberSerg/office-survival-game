@@ -103,6 +103,7 @@ export class EnemySpawner {
         if (ctx.now >= 25 && room.modifierId === "ceo_desk" && chance(0.08)) id = "enemy_lawyer_guard";
         if (ctx.now >= 25 && room.modifierId === "ceo_desk" && chance(0.07)) id = "enemy_printer_prophet";
         if (ctx.now >= 25 && afk > 1 && chance(0.12)) id = pick(["enemy_meeting_ghost", "enemy_micromanager"]);
+        if (afk > 1.4 && chance(0.16)) id = pick(["enemy_meeting_ghost", "enemy_office_chair_rider", "enemy_micromanager"]);
         id = this.gateSpecial(ctx, id, basics);
         this.spawnOne(ctx, id);
       }
@@ -138,6 +139,7 @@ export class EnemySpawner {
       if (en.defId === "enemy_deadline_skeleton") spd *= 1 + Math.min(0.6, now * 0.004);
       if (now < this.pulseUntil || now < this.heatUntil) spd *= 1.35;
       if (room.modifierId === "stand_still" && !moving) spd *= 1.55;
+      if (afk > 0.7 && !moving) spd *= 1 + Math.min(0.45, afk * 0.16);
       if (room.modifierId === "hungry" && en.defId === "enemy_intern_coffee") spd *= 1.2;
       if (now < en.slowUntil || now < run.enemySlowUntil) spd *= 0.5;
       if (aura > 0 && Phaser.Math.Distance.Between(en.x, en.y, ctx.player.x, ctx.player.y) < aura) {
@@ -173,6 +175,11 @@ export class EnemySpawner {
         en.hitFlash -= dt;
         if (en.hitFlash <= 0) en.applyRoleTint();
         else en.setTint(0xffffff);
+      }
+      if (ctx.phaser.cameras.main.visible) {
+        const body = en.body as Phaser.Physics.Arcade.Body;
+        const moving = !!body && Math.hypot(body.velocity.x, body.velocity.y) > 6;
+        en.tickVisual(now, moving);
       }
     }
     void moving;

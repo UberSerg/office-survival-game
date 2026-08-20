@@ -28,7 +28,7 @@ win.game = game;
 win.officeAutotest = {
   start(opts = {}) {
     win.__pendingAutotest = opts;
-    ["MainMenuScene", "CatalogScene", "CharacterSelectScene", "UpgradeScene", "CorridorScene", "GameOverScene"].forEach(
+    ["MainMenuScene", "CatalogScene", "LabsScene", "CharacterSelectScene", "UpgradeScene", "CorridorScene", "GameOverScene"].forEach(
       (key) => {
         if (game.scene.isActive(key) || game.scene.isPaused(key)) game.scene.stop(key);
       },

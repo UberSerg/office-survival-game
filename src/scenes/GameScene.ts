@@ -2,7 +2,6 @@ import Phaser from "phaser";
 import { getBoss } from "../data/bosses";
 import { getHero } from "../data/heroes";
 import { getRoom, implementedRooms } from "../data/rooms";
-import { tex } from "../game/assets";
 import { Enemy } from "../entities/Enemy";
 import { Pickup } from "../entities/Pickup";
 import { Player } from "../entities/Player";
@@ -41,6 +40,8 @@ import { Hud } from "../ui/Hud";
 import { StatsPanel } from "../ui/StatsPanel";
 import { Toast } from "../ui/Toast";
 import { chance, pick } from "../utils/random";
+import { drawRoomTheme } from "../systems/RoomVisuals";
+import { vfx } from "../systems/VfxSystem";
 
 export class GameScene extends Phaser.Scene implements BattleContext {
   player!: Player;
@@ -133,13 +134,13 @@ export class GameScene extends Phaser.Scene implements BattleContext {
       this.cameras.main.setVisible(false);
       this.physics.world.pause();
     } else {
-      this.drawOffice();
+      this.obstacles = drawRoomTheme(this, run.currentRoomId);
     }
 
     const hero = getHero(run.heroId);
-    this.player = new Player(this, WORLD_WIDTH / 2, WORLD_HEIGHT / 2, tex(this, hero.sprite));
+    this.player = new Player(this, WORLD_WIDTH / 2, WORLD_HEIGHT / 2, hero.id);
     if (this.autoplay) this.player.setVisible(false);
-    else this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    else this.cameras.main.startFollow(this.player, false, 0.18, 0.18);
     if (this.obstacles) this.physics.add.collider(this.player, this.obstacles);
 
     this.enemies = this.physics.add.group({ runChildUpdate: false });
@@ -194,6 +195,7 @@ export class GameScene extends Phaser.Scene implements BattleContext {
     this.shrines.bindDanger(this.danger);
     this.shrines.spawn(this);
     this.weapons.attach(this);
+    if (!this.autoplay) vfx.bind(this);
     this.fxG = this.add.graphics().setDepth(7);
     if (!this.autoplay) {
       this.hud = new Hud(this);
@@ -227,42 +229,11 @@ export class GameScene extends Phaser.Scene implements BattleContext {
       if (!this.cleaned) {
         this.weapons.destroy();
         this.companions.destroy();
+        vfx.unbind();
         this.cleaned = true;
       }
       if (this.physics.world) this.physics.world.timeScale = 1;
     });
-  }
-
-  private drawOffice(): void {
-    const g = this.add.graphics().setDepth(0);
-    for (let y = 0; y < WORLD_HEIGHT; y += 64) {
-      for (let x = 0; x < WORLD_WIDTH; x += 64) {
-        g.fillStyle((x + y) % 128 === 0 ? 0xd9cbb3 : 0xd2c2a6);
-        g.fillRect(x, y, 64, 64);
-      }
-    }
-    for (let x = 80; x < WORLD_WIDTH; x += 520) {
-      this.add.image(x, 90, "room_mockup_large_office").setDisplaySize(480, 120).setAlpha(0.18).setDepth(1);
-    }
-    const statics = this.physics.add.staticGroup();
-    this.obstacles = statics;
-    const desks = [
-      [700, 620, 160, 50],
-      [1400, 540, 180, 52],
-      [2100, 700, 150, 48],
-      [900, 1200, 170, 50],
-      [1700, 1350, 190, 55],
-      [2500, 1100, 160, 50],
-      [600, 1600, 140, 46],
-      [2300, 1650, 180, 50],
-      [1600, 900, 40, 220],
-      [1100, 800, 200, 36],
-    ];
-    for (const [x, y, w, h] of desks) {
-      const r = this.add.rectangle(x, y, w, h, 0x8b6914).setDepth(4);
-      this.add.rectangle(x, y - 4, w - 16, h - 18, 0xc4a35a).setDepth(5);
-      statics.add(r);
-    }
   }
 
   spawnEnemy(id: string, x?: number, y?: number, elite?: boolean): void {
@@ -335,6 +306,9 @@ export class GameScene extends Phaser.Scene implements BattleContext {
     en.hp -= dealt;
     en.hitFlash = 0.08;
     en.setTint(0xffffff);
+    if (!this.autoplay && (crit || dealt >= 28 || en.isBoss)) {
+      this.cameras.main.shake(crit || en.isBoss ? 70 : 40, en.isBoss ? 0.003 : 0.0018);
+    }
     if (hx != null && hy != null && !en.knockResist) {
       const ang = Math.atan2(en.y - hy, en.x - hx);
       en.x += Math.cos(ang) * 8;
@@ -416,6 +390,12 @@ export class GameScene extends Phaser.Scene implements BattleContext {
       this.groundFx.push({ x, y, r: 46, dmg: 6, life: 2.4, kind: "puddle", tick: 0 });
     }
     this.releaseEnemy(en);
+    if (!this.autoplay) {
+      if (wasBoss) vfx.play("vfx_office_explosion", x, y, 0.85);
+      else if (defId === "enemy_intern_coffee" || defId === "enemy_hr_slime") vfx.play("vfx_coffee_splash", x, y, 0.5);
+      else if (defId === "enemy_printer_prophet" || defId === "enemy_paper_golem") vfx.play("vfx_toner_smoke", x, y, 0.5);
+      else vfx.play(Math.random() < 0.45 ? "vfx_ink_decal" : "vfx_small_explosion", x, y, 0.42);
+    }
     if (splitter) {
       for (let i = 0; i < 2; i++) {
         const kid = this.spawner.spawnOne(this, "enemy_rat_badge", x + (i ? 18 : -18), y);
@@ -431,6 +411,7 @@ export class GameScene extends Phaser.Scene implements BattleContext {
     const list = this.pickups.getChildren() as Pickup[];
     for (const p of list) {
       if (!p.active) continue;
+      if (!this.autoplay) p.tickFloat(this.now);
       const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, p.x, p.y);
       if (d < run.stats.pickupRadius + 40) {
         const body = p.body as Phaser.Physics.Arcade.Body;
@@ -438,7 +419,10 @@ export class GameScene extends Phaser.Scene implements BattleContext {
         body.setVelocity(Math.cos(ang) * (artifacts.has("artifact_magnet_clip") ? 620 : 420), Math.sin(ang) * (artifacts.has("artifact_magnet_clip") ? 620 : 420));
       }
       if (d < 28) {
-        if (p.kind === "xp") run.addXp(p.value);
+        if (p.kind === "xp") {
+          run.addXp(p.value);
+          if (!this.autoplay && p.value >= 4) vfx.play("vfx_xp_burst", p.x, p.y, 0.35);
+        }
         if (p.kind === "paperclip") run.paperclips += p.value;
         if (p.kind === "heal" || p.kind === "cookie") {
           run.stats.hp = Math.min(run.stats.maxHp, run.stats.hp + artifacts.healAmount(p.value));

@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { HEROES } from "../data/heroes";
 import { getWeapon } from "../data/weapons";
 import { tex } from "../game/assets";
+import { resolveVisual } from "../game/v4/visualResolver";
 import { run } from "../systems/RunState";
 
 export class CharacterSelectScene extends Phaser.Scene {
@@ -35,7 +36,9 @@ export class CharacterSelectScene extends Phaser.Scene {
       const x = w / 2 + (col - 1) * 300;
       const y = 220 + row * 250;
       const box = this.add.rectangle(x, y, 270, 220, 0xfffaf2).setStrokeStyle(2, 0x3a2848);
-      this.add.image(x, y - 58, tex(this, hero.sprite)).setDisplaySize(72, 72);
+      const vis = resolveVisual(hero.id);
+      const portrait = this.add.sprite(x, y - 58, vis?.spriteKey ?? tex(this, hero.sprite)).setScale(vis ? vis.renderScale * 0.85 : 0.55);
+      if (vis && this.anims.exists(vis.walk)) portrait.play(vis.walk);
       this.add
         .text(x, y + 8, hero.name, {
           fontFamily: "Segoe UI, Arial",

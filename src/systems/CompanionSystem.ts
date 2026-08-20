@@ -226,6 +226,7 @@ export class CompanionSystem {
           }
         }
       }
+      if (ctx.phaser.cameras.main.visible) c.tickVisual(ctx.now);
     });
   }
 

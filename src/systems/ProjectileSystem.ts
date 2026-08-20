@@ -4,6 +4,7 @@ import type { Enemy } from "../entities/Enemy";
 import type { Projectile } from "../entities/Projectile";
 import type { BattleContext } from "./BattleContext";
 import type { WeaponSystem } from "./WeaponSystem";
+import { vfx } from "./VfxSystem";
 
 export class ProjectileSystem {
   update(ctx: BattleContext, dt: number, weapons: WeaponSystem): void {
@@ -53,6 +54,7 @@ export class ProjectileSystem {
         if (Phaser.Math.Distance.Between(p.x, p.y, en.x, en.y) > en.radius + 14) continue;
         p.hit.add(en.uid);
         ctx.damageEnemy(en, p.dmg, p.x, p.y);
+        if (ctx.phaser.cameras.main.visible) vfx.hitForKind(p.kind, en.x, en.y);
         if (p.slow > 0) en.slowUntil = Math.max(en.slowUntil, ctx.now + p.slow);
         if (p.kind === "paper" || p.kind === "complaint") weapons.onPaperHit(ctx, p.x, p.y, p.dmg);
         if (p.bounce > 0) {
